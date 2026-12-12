@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบกีฬา-กรีฑาสี ประจำปีการศึกษา 2569 โรงเรียนจอมทอง</title>
+  <!-- Google Fonts: Sarabun & Charm (สำหรับลายเซ็น/เกียรติบัตร) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'sans-serif'] },
+          colors: {
+            ocean: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            sea: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f0f9ff;
+      color: #1e293b;
+    }
+    .ocean-gradient {
+      background: linear-gradient(135deg, #0f766e 0%, #0891b2 55%, #0284c7 100%);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, #0d9488 0%, #0891b2 100%);
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; }
+    ::-webkit-scrollbar-thumb { background: #0d9488; border-radius: 999px; }
+
+    /* กรอบเกียรติบัตรสวยงามระดับทางการ */
+    .cert-frame {
+      background: radial-gradient(circle at top right, #ecfeff 0%, #ffffff 45%, #f0fdfa 100%);
+      border: 10px double #0f766e;
+      box-shadow: inset 0 0 0 4px #d97706, 0 10px 25px rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    /* Print Styles */
+    @media print {
+      body * { visibility: hidden; }
+      .print-target, .print-target * { visibility: visible; }
+      .print-target {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        background: white !important;
+        z-index: 9999;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex-col items-center justify-center text-white">
+    <div class="bg-white text-slate-800 p-6 rounded-2xl shadow-2xl flex flex-col items-center gap-3 border border-ocean-200">
+      <div class="w-12 h-12 border-4 border-ocean-500 border-t-transparent rounded-full animate-spin"></div>
+      <p id="loadingText" class="font-semibold text-ocean-800">กำลังเชื่อมต่อข้อมูลกับ Google Sheets...</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- Header Banner -->
+  <header class="ocean-gradient text-white shadow-lg relative overflow-hidden no-print">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col items-center text-center relative z-10">
+      <!-- โลโก้โรงเรียนจอมทอง ขนาดกว้าง 150 px กึ่งกลาง -->
+      <div class="bg-white/95 p-2 rounded-2xl shadow-md mb-3 border-2 border-cyan-200">
+        <img src="https://i.ibb.co/MySKSrDP/ctr.png" alt="โลโก้โรงเรียนจอมทอง" style="width: 150px;" class="h-auto mx-auto object-contain">
+      </div>
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight drop-shadow">
+        ระบบกีฬา-กรีฑาสี ประจำปีการศึกษา 2569 โรงเรียนจอมทอง
+      </h1>
+      <p class="text-cyan-100 text-sm md:text-base mt-1 font-medium">
+        Chomthong School Sports & Athletics Management System (5 - 8 มกราคม 2570)
+      </p>
+
+      <!-- User Status & Quick Login Bar -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-white/15 backdrop-blur-md px-4 py-2 rounded-full border border-white/25 text-xs md:text-sm">
+        <span id="currentUserBadge" class="flex items-center gap-2 font-semibold">
+          <i class="fa-solid fa-user text-cyan-200"></i>
+          <span>สถานะ: ผู้เยี่ยมชม (ดูข้อมูลสาธารณะ)</span>
+        </span>
+        <span class="text-white/40">|</span>
+        <button id="btnOpenLogin" onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1 rounded-full transition shadow-sm flex items-center gap-1">
+          <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
+        </button>
+        <button id="btnLogout" onclick="logoutUser()" class="hidden bg-rose-500 hover:bg-rose-600 text-white font-bold px-3 py-1 rounded-full transition shadow-sm flex items-center gap-1">
+          <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+        </button>
+        <button onclick="syncWithGoogleSheets()" class="bg-cyan-900/50 hover:bg-cyan-900 text-cyan-100 px-3 py-1 rounded-full transition flex items-center gap-1">
+          <i class="fa-solid fa-rotate"></i> รีเฟรชข้อมูล
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 md:px-6 py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- Left Sidebar Menu -->
+    <aside class="w-full lg:w-72 shrink-0 no-print">
+      <div class="bg-white rounded-2xl shadow-md border border-cyan-100 p-3 sticky top-4">
+        <div class="px-3 py-2 mb-2 border-b border-cyan-100 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-ocean-700">เมนูหลักระบบจัดการ</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">● Online</span>
+        </div>
+        <nav id="sidebarNav" class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn nav-active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i> หน้า Dashboard
+          </button>
+          <button onclick="switchTab('sports')" data-tab="sports" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-medal w-5 text-center"></i> รายการชนิดกีฬาและการแข่งขัน
+          </button>
+          <button onclick="switchTab('teams')" data-tab="teams" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-flag w-5 text-center"></i> ข้อมูลทีมและคณะสี
+          </button>
+          <button onclick="switchTab('register')" data-tab="register" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-id-card w-5 text-center"></i> ลงทะเบียนนักเรียนและนักกีฬา
+          </button>
+          <button onclick="switchTab('matches')" data-tab="matches" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-stopwatch-20 w-5 text-center"></i> บันทึกคะแนนสด/การแข่งขัน
+          </button>
+          <button onclick="switchTab('standings')" data-tab="standings" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-trophy w-5 text-center"></i> ตารางคะแนนรวมและเหรียญรางวัล
+          </button>
+          <button onclick="switchTab('matrix')" data-tab="matrix" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-table-cells w-5 text-center"></i> สรุปคะแนนรวมคณะสี (ม.ต้น/ปลาย)
+          </button>
+          <button onclick="switchTab('certificates')" data-tab="certificates" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-certificate w-5 text-center text-amber-500"></i> ระบบจัดการเกียรติบัตร (Cer)
+          </button>
+          <button onclick="switchTab('news')" data-tab="news" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-bullhorn w-5 text-center"></i> ประกาศและข่าวสาร
+          </button>
+          <button onclick="switchTab('report')" data-tab="report" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+            <i class="fa-solid fa-print w-5 text-center"></i> พิมพ์รายงาน / ส่งออก CSV
+          </button>
+        </nav>
+
+        <!-- Role Permission Info Box -->
+        <div class="mt-4 p-3 rounded-xl bg-cyan-50/80 border border-cyan-200 text-xs text-slate-600 hidden lg:block">
+          <p class="font-bold text-ocean-800 mb-1"><i class="fa-solid fa-circle-info mr-1"></i>สิทธิ์การใช้งานปัจจุบัน</p>
+          <p id="rolePermissionDesc">ดูภาพรวม ตารางแข่งขัน และตรวจสอบเกียรติบัตรได้ กรุณาเข้าสู่ระบบเพื่อบันทึกหรือจัดการข้อมูล</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <main class="flex-1 min-w-0 space-y-6">
+
+      <!-- =========================================================
+           TAB 1: DASHBOARD ภาพรวมคะแนนการจัดการแข่งขัน & ลัดสู่เกียรติบัตร
+      ========================================================= -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-cyan-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-ocean-600 mb-2">
+              <span class="text-xs font-bold">รายการแข่งขันกีฬา</span>
+              <i class="fa-solid fa-futbol text-lg bg-ocean-50 p-2 rounded-lg"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-800" id="kpi-sports">0</div>
+            <span class="text-[11px] text-slate-400">ชนิดกีฬาประเภททีม/เดี่ยว</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-cyan-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-sea-600 mb-2">
+              <span class="text-xs font-bold">รายการแข่งขันกรีฑา</span>
+              <i class="fa-solid fa-person-running text-lg bg-sea-50 p-2 rounded-lg"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-800" id="kpi-athletics">0</div>
+            <span class="text-[11px] text-slate-400">ประเภทลู่และผลัด</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-cyan-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-indigo-600 mb-2">
+              <span class="text-xs font-bold">นักกีฬาลงทะเบียน</span>
+              <i class="fa-solid fa-users text-lg bg-indigo-50 p-2 rounded-lg"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-800" id="kpi-athletes">0</div>
+            <span class="text-[11px] text-slate-400">รายการลงทะเบียนทั้งหมด</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-amber-500 mb-2">
+              <span class="text-xs font-bold">เหรียญรางวัลรวมทั้งหมด</span>
+              <i class="fa-solid fa-award text-lg bg-amber-50 p-2 rounded-lg"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-amber-600" id="kpi-medals-all">0</div>
+            <span class="text-[11px] text-slate-400">ทอง + เงิน + ทองแดง</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-emerald-600 mb-2">
+              <span class="text-xs font-bold">เหรียญรวมการแข่งขันกีฬา</span>
+              <i class="fa-solid fa-medal text-lg bg-emerald-50 p-2 rounded-lg"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-emerald-700" id="kpi-medals-sport">0</div>
+            <span class="text-[11px] text-slate-400">สะสมประเภทกีฬา</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-200 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-sky-600 mb-2">
+              <span class="text-xs font-bold">เหรียญรวมการแข่งขันกรีฑา</span>
+              <i class="fa-solid fa-stopwatch text-lg bg-sky-50 p-2 rounded-lg"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-sky-700" id="kpi-medals-athletics">0</div>
+            <span class="text-[11px] text-slate-400">สะสมประเภทกรีฑา</span>
+          </div>
+        </div>
+
+        <!-- 2.12 ระบบจัดการเกียรติบัตร (Banner Card บนหน้า Dashboard) -->
+        <div class="bg-gradient-to-r from-teal-700 via-cyan-700 to-sky-700 rounded-2xl p-5 text-white shadow-md border border-cyan-300/40 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl shadow-lg shrink-0">
+              <i class="fa-solid fa-certificate"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-lg font-extrabold">2.12 ระบบจัดการเกียรติบัตรออนไลน์ (E-Certificate)</h3>
+                <span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full" id="kpi-certs-count">0 ฉบับ</span>
+              </div>
+              <p class="text-xs md:text-sm text-cyan-100 mt-0.5">
+                ออกเกียรติบัตรนักกีฬาเชื่อมโยงฐานข้อมูลอัตโนมัติ ลงนามโดยผู้อำนวยการโรงเรียนจอมทอง พร้อมรหัสตรวจสอบ <b>Cer-xxxxx</b>
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="switchTab('certificates')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
+              <i class="fa-solid fa-award"></i> จัดการ / พิมพ์เกียรติบัตร
+            </button>
+          </div>
+        </div>
+
+        <!-- Charts & Top 5 Popular Sports -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-ocean-900 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-ocean-600"></i> กราฟเปรียบเทียบคะแนนรวมและเหรียญรางวัลแต่ละคณะสี
+              </h3>
+              <span class="text-xs bg-ocean-50 text-ocean-700 px-2.5 py-1 rounded-full font-semibold">Real-time</span>
+            </div>
+            <div class="h-64">
+              <canvas id="teamScoreChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-ocean-900 flex items-center gap-2 mb-3">
+                <i class="fa-solid fa-fire text-orange-500"></i> จัดอันดับชนิดกีฬายอดนิยม 5 อันดับ
+              </h3>
+              <div id="top5SportsList" class="space-y-2.5"></div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 h-32">
+              <canvas id="medalShareChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest News & Standings Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-ranking-star text-amber-500 mr-1.5"></i>อันดับคะแนนรวมคณะสี</h3>
+              <button onclick="switchTab('standings')" class="text-xs text-ocean-600 hover:underline font-semibold">ดูตารางเต็ม &rarr;</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-ocean-50 text-ocean-900 text-xs">
+                  <tr>
+                    <th class="p-2.5 rounded-l-lg">อันดับ</th>
+                    <th class="p-2.5">คณะสี</th>
+                    <th class="p-2.5 text-center">🥇</th>
+                    <th class="p-2.5 text-center">🥈</th>
+                    <th class="p-2.5 text-center">🥉</th>
+                    <th class="p-2.5 text-right rounded-r-lg">คะแนนรวม</th>
+                  </tr>
+                </thead>
+                <tbody id="dashStandingsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-bullhorn text-ocean-600 mr-1.5"></i>ข่าวสารและประกาศล่าสุด</h3>
+              <button onclick="switchTab('news')" class="text-xs text-ocean-600 hover:underline font-semibold">ทั้งหมด &rarr;</button>
+            </div>
+            <div id="dashNewsList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- ตารางและผลการแข่งขันล่าสุด -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-calendar-check text-sea-600 mr-1.5"></i>ตารางและผลการแข่งขันล่าสุด</h3>
+            <button onclick="switchTab('matches')" class="text-xs text-ocean-600 hover:underline font-semibold">จัดการแข่งขัน &rarr;</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-cyan-50 text-ocean-900 text-xs">
+                <tr>
+                  <th class="p-2.5">รหัส</th>
+                  <th class="p-2.5">วัน เวลา</th>
+                  <th class="p-2.5">รายการแข่งขัน</th>
+                  <th class="p-2.5">สนาม</th>
+                  <th class="p-2.5 text-center">คู่แข่งขัน</th>
+                  <th class="p-2.5 text-center">สกอร์</th>
+                  <th class="p-2.5 text-center">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="dashMatchesBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: รายการชนิดกีฬาและการแข่งขัน
+      ========================================================= -->
+      <section id="tab-sports" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900">รายการชนิดกีฬาและการแข่งขัน</h2>
+              <p class="text-xs text-slate-500">จัดการชนิดกีฬา กรีฑา และรุ่นอายุ/เพศที่เปิดแข่งขัน</p>
+            </div>
+            <div class="flex flex-wrap gap-2 admin-only">
+              <button onclick="togglePanel('panelAddSport')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> เพิ่มชนิดกีฬาและกรีฑา
+              </button>
+              <button onclick="togglePanel('panelAddDivision')" class="bg-sea-600 hover:bg-sea-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-layer-group"></i> เพิ่มรุ่นการแข่งขัน
+              </button>
+            </div>
+          </div>
+
+          <div id="panelAddSport" class="hidden mb-6 p-5 rounded-2xl bg-ocean-50/70 border border-ocean-200">
+            <h3 class="font-bold text-ocean-900 mb-3"><i class="fa-solid fa-circle-plus mr-1"></i>เพิ่มชนิดกีฬาและกรีฑาใหม่</h3>
+            <form onsubmit="handleAddSport(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อชนิดกีฬา / กรีฑา *</label>
+                <input type="text" id="inSportName" required placeholder="เช่น แบดมินตัน, วิ่ง 100 เมตร" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">หมวดหมู่ *</label>
+                <select id="inSportCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="กีฬา">กีฬา</option>
+                  <option value="กรีฑา">กรีฑา</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ประเภทการแข่งขัน *</label>
+                <select id="inSportType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="ทีม">ทีม</option>
+                  <option value="บุคคล">บุคคล</option>
+                  <option value="ทีม-บุคคล">ทีม-บุคคล</option>
+                </select>
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-2">เลือกไอคอนกีฬา (คลิกเลือก)</label>
+                <input type="hidden" id="inSportIcon" value="fa-trophy">
+                <div id="iconPickerGrid" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div class="md:col-span-3 flex gap-2 pt-2">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
+                <button type="button" onclick="togglePanel('panelAddSport')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="panelAddDivision" class="hidden mb-6 p-5 rounded-2xl bg-cyan-50/70 border border-cyan-200">
+            <h3 class="font-bold text-ocean-900 mb-3"><i class="fa-solid fa-layer-group mr-1"></i>เพิ่มรุ่นการแข่งขัน</h3>
+            <form onsubmit="handleAddDivision(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">เลือกชนิดกีฬา / กรีฑา *</label>
+                <select id="inDivSport" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อรุ่นการแข่งขัน *</label>
+                <select id="inDivLevel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="ม.ต้น">ม.ต้น</option>
+                  <option value="ม.ปลาย">ม.ปลาย</option>
+                  <option value="ทุกระดับชั้น">ทุกระดับชั้น</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">เพศ *</label>
+                <select id="inDivGender" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="ชาย">ชาย</option>
+                  <option value="หญิง">หญิง</option>
+                  <option value="ผสม">ผสม</option>
+                </select>
+              </div>
+              <div class="md:col-span-3 flex gap-2 pt-2">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
+                <button type="button" onclick="togglePanel('panelAddDivision')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mb-4">
+            <div class="relative flex-1 min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+              <input type="text" id="searchSportInput" oninput="renderSportsTab()" placeholder="ค้นหาชื่อชนิดกีฬาหรือกรีฑา..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm">
+            </div>
+            <select id="filterSportCat" onchange="renderSportsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="ALL">ทุกหมวดหมู่ (กีฬา + กรีฑา)</option>
+              <option value="กีฬา">เฉพาะชนิดกีฬา</option>
+              <option value="กรีฑา">เฉพาะชนิดกรีฑา</option>
+            </select>
+          </div>
+
+          <div id="sportsCardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"></div>
+
+          <h3 class="font-bold text-ocean-900 mb-2 text-base"><i class="fa-solid fa-list-check mr-1.5 text-ocean-600"></i>รุ่นการแข่งขันที่เปิดรับสมัคร</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border border-slate-100 rounded-xl overflow-hidden">
+              <thead class="bg-ocean-600 text-white text-xs">
+                <tr>
+                  <th class="p-3">รหัสรุ่น</th>
+                  <th class="p-3">ชนิดกีฬา / กรีฑา</th>
+                  <th class="p-3">ระดับชั้น</th>
+                  <th class="p-3">ประเภทเพศ</th>
+                  <th class="p-3 text-center admin-only">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="divisionsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: ข้อมูลทีมและคณะสี
+      ========================================================= -->
+      <section id="tab-teams" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900">ข้อมูลทีมและคณะสี โรงเรียนจอมทอง</h2>
+              <p class="text-xs text-slate-500">จัดการข้อมูลคณะสี ประธานคณะสี (ครู/นักเรียน) และสีประจำทีม</p>
+            </div>
+            <button onclick="togglePanel('panelAddTeam')" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> เพิ่มข้อมูลทีม / คณะสี
+            </button>
+          </div>
+
+          <div id="panelAddTeam" class="hidden mb-6 p-5 rounded-2xl bg-ocean-50 border border-ocean-200">
+            <h3 class="font-bold text-ocean-900 mb-3">เพิ่มข้อมูลทีม / คณะสี</h3>
+            <form onsubmit="handleAddTeam(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อคณะสี *</label>
+                <input type="text" id="inTeamName" required placeholder="เช่น สีเขียว, สีแสด" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">รหัสสีประจำทีม (Hex Color) *</label>
+                <div class="flex gap-2">
+                  <input type="color" id="inTeamColorPicker" value="#10b981" oninput="document.getElementById('inTeamHex').value=this.value" class="h-10 w-14 rounded cursor-pointer border">
+                  <input type="text" id="inTeamHex" value="#10b981" oninput="document.getElementById('inTeamColorPicker').value=this.value" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ประธานคณะสี (ครู) *</label>
+                <input type="text" id="inTeamTeacher" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ประธานคณะสี (นักเรียน) *</label>
+                <input type="text" id="inTeamStudent" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div class="md:col-span-2 flex gap-2 pt-2">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
+                <button type="button" onclick="togglePanel('panelAddTeam')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="teamsCardContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: ลงทะเบียนนักเรียนและนักกีฬา
+      ========================================================= -->
+      <section id="tab-register" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900">ลงทะเบียนนักเรียนและนักกีฬา</h2>
+              <p class="text-xs text-slate-500">ค้นหาด้วยรหัสประจำตัวนักเรียน (เช่น 24092) เพื่อดึงข้อมูลและสมัครแข่งขัน</p>
+            </div>
+            <button onclick="togglePanel('panelRegisterAthlete')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-user-plus"></i> เพิ่มข้อมูล กีฬาและกรีฑา
+            </button>
+          </div>
+
+          <div id="panelRegisterAthlete" class="mb-6 p-5 rounded-2xl bg-cyan-50/80 border border-cyan-200">
+            <h3 class="font-bold text-ocean-900 mb-3"><i class="fa-solid fa-id-badge mr-1.5 text-ocean-600"></i>แบบฟอร์มลงทะเบียนนักกีฬา-กรีฑา</h3>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <input type="text" id="lookupStudentId" placeholder="กรอกรหัสประจำตัวนักเรียน เช่น 24092" class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <button type="button" onclick="lookupStudentById()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-magnifying-glass"></i> ค้นหารหัสนักเรียน
+              </button>
+            </div>
+
+            <form onsubmit="handleRegisterAthlete(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">เลขประจำตัวนักเรียน *</label>
+                <input type="text" id="regStuId" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อ - นามสกุล นักเรียน *</label>
+                <input type="text" id="regStuName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">เพศ *</label>
+                <select id="regStuGender" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="ชาย">ชาย</option>
+                  <option value="หญิง">หญิง</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ห้อง *</label>
+                <input type="text" id="regStuRoom" required placeholder="เช่น ม.1/5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">สังกัดคณะสี *</label>
+                <select id="regStuTeam" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชนิดกีฬา / กรีฑาที่สมัคร *</label>
+                <select id="regStuSport" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">รุ่นการแข่งขัน *</label>
+                <input type="text" id="regStuDivision" required placeholder="เช่น ม.ต้น (ชาย) หรือ ม.ปลาย (หญิง)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div class="flex items-end gap-2">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
+                <button type="button" onclick="resetRegisterForm()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mb-4">
+            <input type="text" id="filterRegSearch" oninput="renderRegistrationsTable()" placeholder="ค้นหารหัส, ชื่อนักกีฬา, ห้อง, หรือชนิดกีฬา..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+            <select id="filterRegTeam" onchange="renderRegistrationsTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="ALL">ทุกคณะสี</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-ocean-700 text-white text-xs">
+                <tr>
+                  <th class="p-3">รหัสนักเรียน</th>
+                  <th class="p-3">ชื่อ - นามสกุล</th>
+                  <th class="p-3">เพศ</th>
+                  <th class="p-3">ห้อง</th>
+                  <th class="p-3">สังกัดคณะสี</th>
+                  <th class="p-3">รายการแข่งขัน</th>
+                  <th class="p-3">รุ่น</th>
+                  <th class="p-3 text-center admin-only">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="registrationsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 5: บันทึกคะแนนสด/การแข่งขัน
+      ========================================================= -->
+      <section id="tab-matches" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900">บันทึกคะแนนสด / ตารางการแข่งขัน</h2>
+              <p class="text-xs text-slate-500">สร้างคู่แข่งขัน กำหนดสนาม วันเวลา และอัปเดตสกอร์สดแบบ Real-time</p>
+            </div>
+            <button onclick="togglePanel('panelCreateMatch')" class="staff-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> เพิ่มตารางการแข่งขัน
+            </button>
+          </div>
+
+          <div id="panelCreateMatch" class="hidden mb-6 p-5 rounded-2xl bg-ocean-50 border border-ocean-200">
+            <h3 class="font-bold text-ocean-900 mb-3">สร้างตารางการแข่งขันใหม่</h3>
+            <form onsubmit="handleCreateMatch(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชนิดกีฬาและกรีฑา *</label>
+                <select id="mSportName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อสนามการแข่งขัน *</label>
+                <input type="text" id="mVenue" required placeholder="เช่น สนามฟุตบอล 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">วันที่แข่งขัน *</label>
+                  <input type="date" id="mDate" required value="2027-01-05" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">เวลาเริ่มต้น *</label>
+                  <input type="time" id="mTime" required value="09:00" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ทีมที่ 1 (คณะสี) *</label>
+                <select id="mTeam1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="สีแดง">สีแดง</option>
+                  <option value="สีเขียว">สีเขียว</option>
+                  <option value="สีน้ำเงิน">สีน้ำเงิน</option>
+                  <option value="สีม่วง">สีม่วง</option>
+                  <option value="สีชมพู">สีชมพู</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ทีมที่ 2 (คณะสี) *</label>
+                <select id="mTeam2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="สีเขียว">สีเขียว</option>
+                  <option value="สีแดง">สีแดง</option>
+                  <option value="สีน้ำเงิน">สีน้ำเงิน</option>
+                  <option value="สีม่วง">สีม่วง</option>
+                  <option value="สีชมพู">สีชมพู</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">รอบการแข่งขัน</label>
+                  <select id="mRound" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="รอบคัดเลือก">รอบคัดเลือก</option>
+                    <option value="รอบรองชนะเลิศ">รอบรองชนะเลิศ</option>
+                    <option value="รอบชิงชนะเลิศ">รอบชิงชนะเลิศ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">กลุ่ม / สาย</label>
+                  <select id="mGroup" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="-">ไม่มี</option>
+                    <option value="สาย A">สาย A</option>
+                    <option value="สาย B">สาย B</option>
+                    <option value="สาย C">สาย C</option>
+                  </select>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex gap-2 pt-2">
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">สร้างการแข่งขัน</button>
+                <button type="button" onclick="togglePanel('panelCreateMatch')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-ocean-700 text-white text-xs">
+                <tr>
+                  <th class="p-3">รหัสแมตช์</th>
+                  <th class="p-3">วัน เวลา</th>
+                  <th class="p-3">กีฬา & สาย</th>
+                  <th class="p-3">สนาม</th>
+                  <th class="p-3 text-center">คู่แข่งขัน</th>
+                  <th class="p-3 text-center">สกอร์</th>
+                  <th class="p-3 text-center">สถานะ</th>
+                  <th class="p-3 text-center staff-only">บันทึกผล</th>
+                </tr>
+              </thead>
+              <tbody id="matchesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 6: ตารางคะแนนรวมและเหรียญรางวัล (Standings)
+      ========================================================= -->
+      <section id="tab-standings" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="mb-4">
+            <h2 class="text-xl font-bold text-ocean-900">ตารางคะแนนรวมและเหรียญรางวัล (Standings)</h2>
+            <p class="text-xs text-slate-500">สรุปสถิติการแข่งขัน เหรียญทอง เหรียญเงิน เหรียญทองแดง และคะแนนรวมทุกคณะสี</p>
+          </div>
+
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full text-sm text-left border border-slate-200">
+              <thead class="bg-ocean-800 text-white text-xs">
+                <tr>
+                  <th class="p-2.5 text-center">อันดับ</th>
+                  <th class="p-2.5">คณะสี / ทีม</th>
+                  <th class="p-2.5 text-center">แข่ง</th>
+                  <th class="p-2.5 text-center">ชนะ</th>
+                  <th class="p-2.5 text-center">เสมอ</th>
+                  <th class="p-2.5 text-center">แพ้</th>
+                  <th class="p-2.5 text-center">ได้</th>
+                  <th class="p-2.5 text-center">เสีย</th>
+                  <th class="p-2.5 text-center">ต่าง</th>
+                  <th class="p-2.5 text-center bg-ocean-900">คะแนน</th>
+                  <th class="p-2.5 text-center">🥇 ทอง</th>
+                  <th class="p-2.5 text-center">🥈 เงิน</th>
+                  <th class="p-2.5 text-center">🥉 ทองแดง</th>
+                  <th class="p-2.5 text-center admin-only">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="standingsFullTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <div id="editMedalPanel" class="hidden p-5 rounded-2xl bg-amber-50/80 border border-amber-300">
+            <h3 class="font-bold text-slate-900 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+              ปรับแก้เหรียญรางวัลและคะแนนพิเศษ: <span id="editMedalTeamTitle" class="text-ocean-700 underline"></span>
+            </h3>
+            <p class="text-xs text-slate-600 mb-4">คะแนนรวมนี้จะอัปเดตลงตาราง Standings ใน Google Sheets ทันทีค่ะ</p>
+            <input type="hidden" id="editMedalTeamId">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+              <div class="bg-white p-3 rounded-xl border border-amber-200">
+                <label class="block text-xs font-bold text-amber-700 mb-1">🥇 เหรียญทอง</label>
+                <input type="number" id="inEditGold" min="0" class="w-full px-3 py-2 rounded-lg border font-bold text-center text-lg">
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <label class="block text-xs font-bold text-slate-600 mb-1">🥈 เหรียญเงิน</label>
+                <input type="number" id="inEditSilver" min="0" class="w-full px-3 py-2 rounded-lg border font-bold text-center text-lg">
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-orange-200">
+                <label class="block text-xs font-bold text-orange-700 mb-1">🥉 เหรียญทองแดง</label>
+                <input type="number" id="inEditBronze" min="0" class="w-full px-3 py-2 rounded-lg border font-bold text-center text-lg">
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-ocean-200">
+                <label class="block text-xs font-bold text-ocean-800 mb-1">คะแนนรวมพิเศษ / ปรับแต่ง (Points)</label>
+                <input type="number" id="inEditBonus" class="w-full px-3 py-2 rounded-lg border font-bold text-center text-lg text-ocean-700">
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="saveTeamMedalsAndPoints()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึกเหรียญและคะแนน</button>
+              <button onclick="document.getElementById('editMedalPanel').classList.add('hidden')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 7: ตารางคะแนนรวมคณะสี (ม.ต้น/ม.ปลาย ชาย/หญิง)
+      ========================================================= -->
+      <section id="tab-matrix" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900">สรุปผลการแข่งขัน กิจกรรมกีฬา-กรีฑาสี ปีการศึกษา 2569</h2>
+              <p class="text-xs text-slate-600">เกณฑ์การให้คะแนน: <b>ที่ 1 ได้ 3 คะแนน | ที่ 2 ได้ 2 คะแนน | ที่ 3, 4, 5 ได้ 1 คะแนน</b> (5 - 8 มกราคม 2570)</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 bg-ocean-50 p-1.5 rounded-xl border border-ocean-200">
+              <button onclick="setMatrixFilter('ALL')" id="btnMatrixAll" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-ocean-600 text-white shadow-sm">
+                ถ้วยรวมทั้งหมด (กีฬา+กรีฑา)
+              </button>
+              <button onclick="setMatrixFilter('กีฬา')" id="btnMatrixSport" class="px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white">
+                เฉพาะกีฬารวม
+              </button>
+              <button onclick="setMatrixFilter('กรีฑา')" id="btnMatrixAthletics" class="px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white">
+                เฉพาะกรีฑารวม
+              </button>
+            </div>
+          </div>
+
+          <div id="matrixGrandSummaryCards" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5"></div>
+
+          <div class="overflow-x-auto border border-slate-400 rounded-lg">
+            <table class="w-full text-xs text-center border-collapse">
+              <thead>
+                <tr>
+                  <th rowspan="3" class="border border-slate-400 bg-amber-100 p-2 font-bold min-w-[120px]">ประเภทกีฬา / กรีฑา</th>
+                  <th rowspan="3" class="border border-slate-400 bg-amber-100 p-2 font-bold">รายการที่</th>
+                  <th colspan="4" class="border border-slate-400 bg-emerald-500 text-white p-1.5 font-bold">สีเขียว</th>
+                  <th colspan="4" class="border border-slate-400 bg-purple-600 text-white p-1.5 font-bold">สีม่วง</th>
+                  <th colspan="4" class="border border-slate-400 bg-red-500 text-white p-1.5 font-bold">สีแดง</th>
+                  <th colspan="4" class="border border-slate-400 bg-blue-500 text-white p-1.5 font-bold">สีน้ำเงิน</th>
+                  <th colspan="4" class="border border-slate-400 bg-pink-500 text-white p-1.5 font-bold">สีชมพู</th>
+                </tr>
+                <tr class="font-bold">
+                  <th colspan="2" class="border border-slate-400 bg-emerald-200 p-1">ต้น</th>
+                  <th colspan="2" class="border border-slate-400 bg-emerald-200 p-1">ปลาย</th>
+                  <th colspan="2" class="border border-slate-400 bg-purple-200 p-1">ต้น</th>
+                  <th colspan="2" class="border border-slate-400 bg-purple-200 p-1">ปลาย</th>
+                  <th colspan="2" class="border border-slate-400 bg-red-200 p-1">ต้น</th>
+                  <th colspan="2" class="border border-slate-400 bg-red-200 p-1">ปลาย</th>
+                  <th colspan="2" class="border border-slate-400 bg-blue-200 p-1">ต้น</th>
+                  <th colspan="2" class="border border-slate-400 bg-blue-200 p-1">ปลาย</th>
+                  <th colspan="2" class="border border-slate-400 bg-pink-200 p-1">ต้น</th>
+                  <th colspan="2" class="border border-slate-400 bg-pink-200 p-1">ปลาย</th>
+                </tr>
+                <tr class="text-[11px] bg-slate-100 font-semibold">
+                  <th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th><th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th>
+                  <th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th><th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th>
+                  <th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th><th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th>
+                  <th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th><th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th>
+                  <th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th><th class="border border-slate-400 p-1">ช</th><th class="border border-slate-400 p-1">ญ</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 8 (ข้อ 2.12): ระบบจัดการเกียรติบัตร (Certificate Management)
+      ========================================================= -->
+      <section id="tab-certificates" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900 flex items-center gap-2">
+                <i class="fa-solid fa-certificate text-amber-500"></i> 2.12 ระบบจัดการเกียรติบัตรออนไลน์ โรงเรียนจอมทอง
+              </h2>
+              <p class="text-xs text-slate-500">เชื่อมโยงรายชื่อนักกีฬาจากระบบการแข่งขัน ออกรหัสตรวจสอบ Cer-xxxxx และสั่งพิมพ์เกียรติบัตร</p>
+            </div>
+            <button onclick="togglePanel('panelIssueCert')" class="staff-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> ออกเกียรติบัตรฉบับใหม่
+            </button>
+          </div>
+
+          <!-- ฟอร์มออกเกียรติบัตร (Admin / Teacher) -->
+          <div id="panelIssueCert" class="staff-only mb-6 p-5 rounded-2xl bg-amber-50/70 border border-amber-200">
+            <h3 class="font-bold text-ocean-900 mb-3"><i class="fa-solid fa-award text-amber-600 mr-1.5"></i>บันทึกและออกเกียรติบัตรนักกีฬา</h3>
+
+            <!-- ดึงข้อมูลจากนักกีฬาที่ลงทะเบียนไว้ -->
+            <div class="mb-4 p-3 rounded-xl bg-white border border-amber-200">
+              <label class="block text-xs font-bold text-ocean-800 mb-1">
+                <i class="fa-solid fa-link mr-1"></i>เชื่อมโยงข้อมูลอัตโนมัติจากรายการลงทะเบียนนักกีฬา:
+              </label>
+              <select id="certSelectRegistration" onchange="fillCertFromRegistration()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-ocean-50/40">
+                <option value="">-- เลือกรายชื่อนักกีฬาที่ลงทะเบียนในระบบ (หรือกรอกข้อมูลด้านล่าง) --</option>
+              </select>
+            </div>
+
+            <form onsubmit="handleIssueCertificate(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">รหัสตรวจสอบเกียรติบัตร *</label>
+                <div class="flex gap-1">
+                  <input type="text" id="certCodeInput" required readonly class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold bg-slate-100 text-ocean-800">
+                  <button type="button" onclick="generateNewCertCode()" class="bg-ocean-600 text-white px-3 rounded-xl text-xs font-bold" title="สุ่มรหัสใหม่">สุ่ม</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อ - นามสกุล นักเรียนที่ร่วมการแข่งขัน *</label>
+                <input type="text" id="certFullName" required placeholder="เช่น เด็กชายกรวิทย์ แก้วดี" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ระดับชั้น / ห้อง *</label>
+                <input type="text" id="certRoom" required placeholder="เช่น ม.1/5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">สังกัดคณะสี *</label>
+                <select id="certTeamColor" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="สีเขียว">สีเขียว</option>
+                  <option value="สีม่วง">สีม่วง</option>
+                  <option value="สีแดง">สีแดง</option>
+                  <option value="สีน้ำเงิน">สีน้ำเงิน</option>
+                  <option value="สีชมพู">สีชมพู</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">รางวัลที่ได้รับ *</label>
+                <select id="certAward" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="รางวัลชนะเลิศ เหรียญทอง">รางวัลชนะเลิศ เหรียญทอง</option>
+                  <option value="รางวัลรองชนะเลิศ อันดับ 1 เหรียญเงิน">รางวัลรองชนะเลิศ อันดับ 1 เหรียญเงิน</option>
+                  <option value="รางวัลรองชนะเลิศ อันดับ 2 เหรียญทองแดง">รางวัลรองชนะเลิศ อันดับ 2 เหรียญทองแดง</option>
+                  <option value="เข้าร่วมการแข่งขัน">เข้าร่วมการแข่งขัน</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชนิดกีฬาหรือกรีฑา และรุ่นการแข่งขัน *</label>
+                <input type="text" id="certSportDiv" required placeholder="เช่น วิ่ง 100 เมตร รุ่น ม.ต้น (ชาย)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div class="md:col-span-3 flex gap-2 pt-2">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกเกียรติบัตรลง Google Sheets
+                </button>
+                <button type="button" onclick="previewCurrentFormCert()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">
+                  <i class="fa-solid fa-eye mr-1"></i> ดูตัวอย่างเกียรติบัตร
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ค้นหาและตรวจสอบรหัส Cer-xxxxx -->
+          <div class="flex flex-wrap gap-3 mb-4">
+            <div class="relative flex-1 min-w-[240px]">
+              <i class="fa-solid fa-shield-halved absolute left-3 top-3 text-ocean-600 text-sm"></i>
+              <input type="text" id="searchCertInput" oninput="renderCertificatesTable()" placeholder="ค้นหาด้วยรหัสตรวจสอบ Cer-xxxxx, ชื่อ-นามสกุล, คณะสี หรือชนิดกีฬา..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+          </div>
+
+          <!-- ตารางรายชื่อผู้ได้รับเกียรติบัตร -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-ocean-700 text-white text-xs">
+                <tr>
+                  <th class="p-3">รหัสตรวจสอบ</th>
+                  <th class="p-3">ชื่อ - นามสกุล</th>
+                  <th class="p-3">ระดับชั้น</th>
+                  <th class="p-3">คณะสี</th>
+                  <th class="p-3">รางวัลที่ได้รับ</th>
+                  <th class="p-3">ชนิดกีฬา/กรีฑา และรุ่น</th>
+                  <th class="p-3 text-center">แสดง / พิมพ์</th>
+                </tr>
+              </thead>
+              <tbody id="certificatesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ตัวอย่างใบเกียรติบัตรพร้อมพิมพ์ (A4 Landscape Preview) -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex items-center justify-between mb-4 no-print">
+            <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-file-certificate text-amber-500 mr-1.5"></i>ตัวอย่างเอกสารเกียรติบัตร (พร้อมสั่งพิมพ์ / บันทึก PDF)</h3>
+            <button onclick="printCertificate()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+              <i class="fa-solid fa-print"></i> พิมพ์เกียรติบัตรฉบับนี้
+            </button>
+          </div>
+
+          <div id="certificatePrintArea" class="cert-frame rounded-xl p-8 md:p-12 text-center max-w-4xl mx-auto">
+            <!-- โลโก้โรงเรียนจอมทอง -->
+            <img src="https://i.ibb.co/MySKSrDP/ctr.png" alt="โลโก้โรงเรียนจอมทอง" style="width: 110px;" class="mx-auto mb-3">
+            <h2 class="text-xl md:text-2xl font-extrabold text-ocean-900">โรงเรียนจอมทอง</h2>
+            <p class="text-sm md:text-base font-bold text-amber-700 mt-1">การแข่งขันกีฬา-กรีฑาสี ประจำปีการศึกษา 2569</p>
+
+            <p class="text-base md:text-lg text-slate-700 mt-5">เกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</p>
+
+            <div id="pvCertName" class="text-2xl md:text-3xl font-extrabold text-ocean-800 my-3 underline decoration-amber-400 decoration-2 underline-offset-8">
+              เด็กชายกรวิทย์ แก้วดี
+            </div>
+
+            <p class="text-base md:text-lg text-slate-800 font-semibold">
+              ระดับชั้น <span id="pvCertRoom" class="text-ocean-900 font-bold">ม.1/5</span>
+              &nbsp;&nbsp;สังกัดคณะสี <span id="pvCertTeam" class="text-ocean-900 font-bold">สีเขียว</span>
+            </p>
+
+            <p class="text-lg md:text-xl font-extrabold text-amber-600 mt-3" id="pvCertAward">
+              รางวัลชนะเลิศ เหรียญทอง
+            </p>
+
+            <p class="text-base md:text-lg text-slate-800 mt-2">
+              การแข่งขัน <span id="pvCertSport" class="font-bold text-ocean-900">วิ่ง 100 เมตร รุ่น ม.ต้น (ชาย)</span>
+            </p>
+
+            <p class="text-sm md:text-base text-slate-700 mt-4">
+              ขอให้มีความเจริญสุขสวัสดิ์ และเป็นกำลังสำคัญในการพัฒนาการกีฬาของชาติสืบไป
+            </p>
+            <p class="text-sm md:text-base font-semibold text-slate-800 mt-1">
+              ให้ไว้ ณ วันที่ 8 มกราคม พ.ศ. 2570
+            </p>
+
+            <!-- ลายเซ็นผู้อำนวยการ -->
+            <div class="mt-8 flex flex-col items-center">
+              <div class="w-48 border-b border-dotted border-slate-500 h-8"></div>
+              <p class="font-bold text-slate-900 mt-2">(นางสาววัลภมาภรค์ อาจนาเสียว)</p>
+              <p class="text-sm text-slate-700">ผู้อำนวยการโรงเรียนจอมทอง</p>
+            </div>
+
+            <!-- รหัสตรวจสอบ Cer-xxxxx -->
+            <div class="mt-6 flex justify-between items-end text-xs text-slate-500 border-t border-slate-200 pt-3">
+              <span>ระบบกีฬา-กรีฑาสี โรงเรียนจอมทอง ปีการศึกษา 2569</span>
+              <span class="font-mono font-bold text-ocean-800 bg-ocean-50 px-3 py-1 rounded border border-ocean-200">
+                รหัสตรวจสอบ: <span id="pvCertCode">Cer-69001</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 9: ประกาศและข่าวสาร
+      ========================================================= -->
+      <section id="tab-news" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900">ประกาศและข่าวสารประชาสัมพันธ์</h2>
+              <p class="text-xs text-slate-500">ติดตามกำหนดการ ระเบียบการแข่งขัน และประกาศผลรางวัลอย่างเป็นทางการ</p>
+            </div>
+            <button onclick="togglePanel('panelAddNews')" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> เพิ่มข่าวสารใหม่
+            </button>
+          </div>
+
+          <div id="panelAddNews" class="hidden mb-6 p-5 rounded-2xl bg-ocean-50 border border-ocean-200">
+            <h3 class="font-bold text-ocean-900 mb-3">สร้างประกาศ / ข่าวสาร</h3>
+            <form onsubmit="handleAddNews(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">หัวข้อประกาศ *</label>
+                <input type="text" id="inNewsTitle" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">เนื้อหาข่าวสาร *</label>
+                <textarea id="inNewsContent" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></textarea>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึกประกาศข่าวสาร</button>
+                <button type="button" onclick="togglePanel('panelAddNews')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="newsFullList" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 10: หน้าพิมพ์รายงาน / ส่งออก CSV
+      ========================================================= -->
+      <section id="tab-report" class="tab-content hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-ocean-900">พิมพ์รายงานสรุปผล & ส่งออกข้อมูล (CSV / PDF)</h2>
+              <p class="text-xs text-slate-500">ส่งออกไฟล์ตารางคะแนนเป็น CSV (รองรับภาษาไทยใน Excel) หรือสั่งพิมพ์รายงานสรุปผล</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportStandingsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+                <i class="fa-solid fa-file-csv"></i> ส่งออกตารางคะแนน (CSV)
+              </button>
+              <button onclick="exportAthletesCSV()" class="bg-sea-600 hover:bg-sea-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+                <i class="fa-solid fa-file-excel"></i> ส่งออกรายชื่อนักกีฬา (CSV)
+              </button>
+              <button onclick="printReportSheet()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> พิมพ์รายงาน / บันทึก PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="reportPrintArea" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+          <div class="text-center border-b-2 border-slate-800 pb-4">
+            <img src="https://i.ibb.co/MySKSrDP/ctr.png" alt="โลโก้โรงเรียนจอมทอง" style="width: 90px;" class="mx-auto mb-2">
+            <h2 class="text-xl font-extrabold text-slate-900">รายงานสรุปผลการแข่งขันกีฬา-กรีฑาสี ประจำปีการศึกษา 2569</h2>
+            <p class="text-sm text-slate-700">โรงเรียนจอมทอง อำเภอจอมทอง จังหวัดเชียงใหม่ | ระหว่างวันที่ 5 - 8 มกราคม 2570</p>
+          </div>
+
+          <div>
+            <h3 class="font-bold text-base mb-2 text-slate-800">1. สรุปอันดับคะแนนรวมและเหรียญรางวัลแต่ละคณะสี</h3>
+            <table class="w-full text-sm border-collapse border border-slate-400">
+              <thead class="bg-slate-100">
+                <tr>
+                  <th class="border border-slate-400 p-2">อันดับ</th>
+                  <th class="border border-slate-400 p-2 text-left">คณะสี</th>
+                  <th class="border border-slate-400 p-2">เหรียญทอง</th>
+                  <th class="border border-slate-400 p-2">เหรียญเงิน</th>
+                  <th class="border border-slate-400 p-2">เหรียญทองแดง</th>
+                  <th class="border border-slate-400 p-2">รวมเหรียญ</th>
+                  <th class="border border-slate-400 p-2">คะแนนรวม</th>
+                </tr>
+              </thead>
+              <tbody id="printStandingsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-2 gap-8 pt-12 text-center text-sm">
+            <div>
+              <p>ลงชื่อ...........................................................</p>
+              <p class="mt-1">( นายประจักษ์ ศรีวิทะ )</p>
+              <p class="text-slate-600">ครูผู้ประเมิน / คณะกรรมการฝ่ายประมวลผล</p>
+            </div>
+            <div>
+              <p>ลงชื่อ...........................................................</p>
+              <p class="mt-1">( นางสาววัลภมาภรค์ อาจนาเสียว )</p>
+              <p class="text-slate-600">ผู้อำนวยการโรงเรียนจอมทอง</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-ocean-900 text-cyan-100 py-4 px-4 text-center text-sm mt-10 no-print border-t border-ocean-700">
+    <p class="font-semibold">พัฒนาโดย ครูปัง :: ประจักษ์  ศรีวิทะ &copy; 2026</p>
+    <p class="text-xs text-cyan-300/80 mt-0.5">ระบบบริหารจัดการแข่งขันกีฬา-กรีฑาสี โรงเรียนจอมทอง</p>
+  </footer>
+
+  <!-- MODAL: LOGIN -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-cyan-100">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h3 class="text-lg font-bold text-ocean-900"><i class="fa-solid fa-lock text-ocean-600 mr-2"></i>เข้าสู่ระบบจัดการแข่งขัน</h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username / รหัสนักเรียน)</label>
+          <input type="text" id="loginUsername" required placeholder="เช่น admin, 0301, 24092" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+          <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <button type="submit" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-bold py-2.5 rounded-xl shadow transition">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <p class="text-xs font-bold text-slate-500 mb-2 text-center">ทดลองเข้าสู่ระบบด่วน (Quick Login)</p>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="quickLogin('admin','admin123')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2 px-2 rounded-xl">
+            ผู้ดูแลระบบ<br><span class="font-normal text-[10px]">(admin)</span>
+          </button>
+          <button onclick="quickLogin('0301','0301')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold py-2 px-2 rounded-xl">
+            ครูที่ปรึกษา<br><span class="font-normal text-[10px]">(0301)</span>
+          </button>
+          <button onclick="quickLogin('24092','24092')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold py-2 px-2 rounded-xl">
+            นักเรียน<br><span class="font-normal text-[10px]">(24092)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCORE -->
+  <div id="scoreModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-cyan-100">
+      <h3 class="text-lg font-bold text-ocean-900 mb-1">บันทึกผลการแข่งขันสด</h3>
+      <p id="scoreModalSubtitle" class="text-xs text-slate-500 mb-4"></p>
+      <input type="hidden" id="scoreMatchId">
+      <div class="grid grid-cols-2 gap-4 items-center text-center mb-4">
+        <div class="p-3 rounded-xl bg-slate-50 border">
+          <p id="scoreTeam1Label" class="font-bold text-sm mb-2">ทีม 1</p>
+          <input type="number" id="inScore1" min="0" class="w-20 text-center text-2xl font-extrabold border rounded-xl py-1.5">
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border">
+          <p id="scoreTeam2Label" class="font-bold text-sm mb-2">ทีม 2</p>
+          <input type="number" id="inScore2" min="0" class="w-20 text-center text-2xl font-extrabold border rounded-xl py-1.5">
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-700 mb-1">สถานะการแข่งขัน</label>
+        <select id="inMatchStatus" class="w-full px-3 py-2 rounded-xl border text-sm bg-white">
+          <option value="กำลังแข่งขัน">กำลังแข่งขัน (LIVE)</option>
+          <option value="จบการแข่งขัน">จบการแข่งขัน (Official)</option>
+          <option value="รอแข่งขัน">รอแข่งขัน</option>
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="saveMatchScore()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-xl text-sm">บันทึกผล</button>
+        <button onclick="document.getElementById('scoreModal').classList.add('hidden')" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 rounded-xl text-sm">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION LOGIC
+  ========================================================= -->
+  <script>
+    const isGAS = (typeof google !== 'undefined' && google.script && google.script.run);
+
+    let APP_STATE = {
+      currentUser: null,
+      matrixFilter: 'ALL',
+      users: [
+        { Role: "admin", Username: "admin", Password: "admin123", FullName: "นายประจักษ์ ศรีวิทะ", Info: "ผู้ดูแลระบบ" },
+        { Role: "Teacher", Username: "0301", Password: "0301", FullName: "นายประจักษ์ ศรีวิทะ", Info: "ม.1/5" },
+        { Role: "Student", Username: "24092", Password: "24092", FullName: "เด็กชายกรวิทย์ แก้วดี", Info: "ม.1/5" }
+      ],
+      sports: [
+        { ID: "SP01", Name: "ฟุตบอล", Category: "กีฬา", Type: "ทีม", Icon: "fa-futbol" },
+        { ID: "SP02", Name: "วอลเลย์บอล", Category: "กีฬา", Type: "ทีม", Icon: "fa-volleyball" },
+        { ID: "SP03", Name: "บาสเกตบอล", Category: "กีฬา", Type: "ทีม", Icon: "fa-basketball" },
+        { ID: "SP04", Name: "เซปักตะกร้อ", Category: "กีฬา", Type: "ทีม", Icon: "fa-circle-dot" },
+        { ID: "SP05", Name: "เทเบิลเทนนิส", Category: "กีฬา", Type: "ทีม-บุคคล", Icon: "fa-table-tennis-paddle-ball" },
+        { ID: "SP06", Name: "แบดมินตัน", Category: "กีฬา", Type: "ทีม-บุคคล", Icon: "fa-feather-pointed" },
+        { ID: "SP07", Name: "เปตอง", Category: "กีฬา", Type: "ทีม-บุคคล", Icon: "fa-bowling-ball" },
+        { ID: "AT01", Name: "วิ่ง 800 เมตร", Category: "กรีฑา", Type: "บุคคล", Icon: "fa-person-running" },
+        { ID: "AT02", Name: "วิ่ง 400 เมตร", Category: "กรีฑา", Type: "บุคคล", Icon: "fa-person-running" },
+        { ID: "AT03", Name: "วิ่ง 200 เมตร", Category: "กรีฑา", Type: "บุคคล", Icon: "fa-person-running" },
+        { ID: "AT04", Name: "วิ่ง 100 เมตร", Category: "กรีฑา", Type: "บุคคล", Icon: "fa-person-running" },
+        { ID: "AT05", Name: "วิ่ง 4 x 400 เมตร", Category: "กรีฑา", Type: "ทีม", Icon: "fa-people-group" },
+        { ID: "AT06", Name: "วิ่ง 4 x 100 เมตร", Category: "กรีฑา", Type: "ทีม", Icon: "fa-people-group" },
+        { ID: "AT07", Name: "วิ่ง 1,500 เมตร", Category: "กรีฑา", Type: "บุคคล", Icon: "fa-person-running" }
+      ],
+      divisions: [
+        { ID: "DV01", SportName: "ฟุตบอล", Level: "ม.ต้น", Gender: "ชาย" },
+        { ID: "DV02", SportName: "ฟุตบอล", Level: "ม.ปลาย", Gender: "ชาย" },
+        { ID: "DV03", SportName: "วอลเลย์บอล", Level: "ม.ต้น", Gender: "หญิง" },
+        { ID: "DV04", SportName: "วอลเลย์บอล", Level: "ม.ปลาย", Gender: "หญิง" },
+        { ID: "DV05", SportName: "วิ่ง 100 เมตร", Level: "ม.ต้น", Gender: "ชาย" },
+        { ID: "DV06", SportName: "วิ่ง 100 เมตร", Level: "ม.ปลาย", Gender: "หญิง" }
+      ],
+      teams: [
+        { ID: "TM01", ColorName: "สีเขียว", HexColor: "#10b981", TeacherChair: "ครูสมชาย ใจดี", StudentChair: "นายธนกฤต รักเรียน", Played: 2, Win: 2, Draw: 0, Loss: 0, GF: 5, GA: 1, Points: 6, Gold: 4, Silver: 2, Bronze: 1, BonusPoints: 0 },
+        { ID: "TM02", ColorName: "สีม่วง", HexColor: "#8b5cf6", TeacherChair: "ครูวิไลพร ศรีสุข", StudentChair: "นางสาวปภาวรินทร์ งามตา", Played: 2, Win: 1, Draw: 1, Loss: 0, GF: 3, GA: 2, Points: 4, Gold: 3, Silver: 3, Bronze: 2, BonusPoints: 0 },
+        { ID: "TM03", ColorName: "สีแดง", HexColor: "#ef4444", TeacherChair: "ครูเกรียงไกร ชนะศึก", StudentChair: "นายพีรพล กล้าหาญ", Played: 2, Win: 1, Draw: 0, Loss: 1, GF: 4, GA: 3, Points: 3, Gold: 3, Silver: 1, Bronze: 3, BonusPoints: 0 },
+        { ID: "TM04", ColorName: "สีน้ำเงิน", HexColor: "#3b82f6", TeacherChair: "ครูสุภาวดี มีสุข", StudentChair: "นางสาวกัญญารัตน์ ใสสะอาด", Played: 2, Win: 0, Draw: 1, Loss: 1, GF: 2, GA: 4, Points: 1, Gold: 2, Silver: 4, Bronze: 2, BonusPoints: 0 },
+        { ID: "TM05", ColorName: "สีชมพู", HexColor: "#ec4899", TeacherChair: "ครูนฤมล ดวงแก้ว", StudentChair: "นายณัฐวุฒิ สุขสันต์", Played: 2, Win: 0, Draw: 0, Loss: 2, GF: 1, GA: 5, Points: 0, Gold: 2, Silver: 4, Bronze: 4, BonusPoints: 0 }
+      ],
+      students: [
+        { StudentID: "24092", FullName: "เด็กชายกรวิทย์ แก้วดี", Gender: "ชาย", Room: "ม.1/5", TeamColor: "สีเขียว" },
+        { StudentID: "24093", FullName: "เด็กหญิงพิมพ์ชนก ใจงาม", Gender: "หญิง", Room: "ม.1/5", TeamColor: "สีม่วง" },
+        { StudentID: "23104", FullName: "นายธนากร ศรีวิชัย", Gender: "ชาย", Room: "ม.4/1", TeamColor: "สีแดง" },
+        { StudentID: "23105", FullName: "นางสาวชลธิชา บุญมี", Gender: "หญิง", Room: "ม.4/2", TeamColor: "สีน้ำเงิน" },
+        { StudentID: "24110", FullName: "เด็กชายกิตติภพ อินทร์แก้ว", Gender: "ชาย", Room: "ม.2/3", TeamColor: "สีชมพู" }
+      ],
+      registrations: [
+        { RegID: "REG001", StudentID: "24092", FullName: "เด็กชายกรวิทย์ แก้วดี", Gender: "ชาย", Room: "ม.1/5", TeamColor: "สีเขียว", SportName: "ฟุตบอล", Division: "ม.ต้น (ชาย)" },
+        { RegID: "REG002", StudentID: "24092", FullName: "เด็กชายกรวิทย์ แก้วดี", Gender: "ชาย", Room: "ม.1/5", TeamColor: "สีเขียว", SportName: "วิ่ง 100 เมตร", Division: "ม.ต้น (ชาย)" },
+        { RegID: "REG003", StudentID: "23104", FullName: "นายธนากร ศรีวิชัย", Gender: "ชาย", Room: "ม.4/1", TeamColor: "สีแดง", SportName: "บาสเกตบอล", Division: "ม.ปลาย (ชาย)" }
+      ],
+      matches: [
+        { MatchID: "M001", Date: "2027-01-05", Time: "09:00", SportName: "ฟุตบอล (ม.ต้น ชาย)", Round: "รอบคัดเลือก", Group: "สาย A", Venue: "สนามฟุตบอล 1", Team1: "สีเขียว", Team2: "สีแดง", Score1: 3, Score2: 1, Status: "จบการแข่งขัน" },
+        { MatchID: "M002", Date: "2027-01-05", Time: "10:30", SportName: "วอลเลย์บอล (ม.ปลาย หญิง)", Round: "รอบคัดเลือก", Group: "สาย B", Venue: "โรงยิมเนเซียม", Team1: "สีม่วง", Team2: "สีน้ำเงิน", Score1: 2, Score2: 2, Status: "กำลังแข่งขัน" },
+        { MatchID: "M003", Date: "2027-01-06", Time: "13:30", SportName: "บาสเกตบอล (ม.ปลาย ชาย)", Round: "รอบรองชนะเลิศ", Group: "-", Venue: "สนามบาสเกตบอล", Team1: "สีเขียว", Team2: "สีชมพู", Score1: 0, Score2: 0, Status: "รอแข่งขัน" }
+      ],
+      matrix: [
+        { SportName: "ฟุตบอล", Category: "กีฬา", EventNo: "1,2,3", "เขียว_ต้น_ช":3,"เขียว_ต้น_ญ":0,"เขียว_ปลาย_ช":2,"เขียว_ปลาย_ญ":0, "ม่วง_ต้น_ช":2,"ม่วง_ต้น_ญ":0,"ม่วง_ปลาย_ช":1,"ม่วง_ปลาย_ญ":0, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":0,"แดง_ปลาย_ช":3,"แดง_ปลาย_ญ":0, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":0,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":0, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":0,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":0 },
+        { SportName: "เซปักตะกร้อ", Category: "กีฬา", EventNo: "4,5,6", "เขียว_ต้น_ช":2,"เขียว_ต้น_ญ":0,"เขียว_ปลาย_ช":3,"เขียว_ปลาย_ญ":0, "ม่วง_ต้น_ช":3,"ม่วง_ต้น_ญ":0,"ม่วง_ปลาย_ช":2,"ม่วง_ปลาย_ญ":0, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":0,"แดง_ปลาย_ช":1,"แดง_ปลาย_ญ":0, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":0,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":0, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":0,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":0 },
+        { SportName: "วอลเลย์บอล", Category: "กีฬา", EventNo: "7,8,9,10", "เขียว_ต้น_ช":1,"เขียว_ต้น_ญ":2,"เขียว_ปลาย_ช":1,"เขียว_ปลาย_ญ":3, "ม่วง_ต้น_ช":2,"ม่วง_ต้น_ญ":3,"ม่วง_ปลาย_ช":2,"ม่วง_ปลาย_ญ":2, "แดง_ต้น_ช":3,"แดง_ต้น_ญ":1,"แดง_ปลาย_ช":3,"แดง_ปลาย_ญ":1, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "บาสเกตบอล", Category: "กีฬา", EventNo: "11,12,13,14", "เขียว_ต้น_ช":3,"เขียว_ต้น_ญ":1,"เขียว_ปลาย_ช":2,"เขียว_ปลาย_ญ":1, "ม่วง_ต้น_ช":1,"ม่วง_ต้น_ญ":2,"ม่วง_ปลาย_ช":3,"ม่วง_ปลาย_ญ":2, "แดง_ต้น_ช":2,"แดง_ต้น_ญ":3,"แดง_ปลาย_ช":1,"แดง_ปลาย_ญ":3, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "เทเบิลเทนนิส", Category: "กีฬา", EventNo: "15,16,17,18", "เขียว_ต้น_ช":2,"เขียว_ต้น_ญ":2,"เขียว_ปลาย_ช":1,"เขียว_ปลาย_ญ":1, "ม่วง_ต้น_ช":1,"ม่วง_ต้น_ญ":1,"ม่วง_ปลาย_ช":2,"ม่วง_ปลาย_ญ":2, "แดง_ต้น_ช":3,"แดง_ต้น_ญ":3,"แดง_ปลาย_ช":1,"แดง_ปลาย_ญ":1, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":3,"น้ำเงิน_ปลาย_ญ":3, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "แบดมินตัน", Category: "กีฬา", EventNo: "19,20,21,22", "เขียว_ต้น_ช":1,"เขียว_ต้น_ญ":3,"เขียว_ปลาย_ช":3,"เขียว_ปลาย_ญ":2, "ม่วง_ต้น_ช":2,"ม่วง_ต้น_ญ":1,"ม่วง_ปลาย_ช":1,"ม่วง_ปลาย_ญ":3, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":2,"แดง_ปลาย_ช":2,"แดง_ปลาย_ญ":1, "น้ำเงิน_ต้น_ช":3,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "เปตอง", Category: "กีฬา", EventNo: "23,24,25,26", "เขียว_ต้น_ช":2,"เขียว_ต้น_ญ":1,"เขียว_ปลาย_ช":2,"เขียว_ปลาย_ญ":2, "ม่วง_ต้น_ช":1,"ม่วง_ต้น_ญ":2,"ม่วง_ปลาย_ช":1,"ม่วง_ปลาย_ญ":1, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":1,"แดง_ปลาย_ช":3,"แดง_ปลาย_ญ":3, "น้ำเงิน_ต้น_ช":3,"น้ำเงิน_ต้น_ญ":3,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "วิ่ง 800 เมตร", Category: "กรีฑา", EventNo: "1,2,3,4", "เขียว_ต้น_ช":3,"เขียว_ต้น_ญ":2,"เขียว_ปลาย_ช":1,"เขียว_ปลาย_ญ":3, "ม่วง_ต้น_ช":2,"ม่วง_ต้น_ญ":3,"ม่วง_ปลาย_ช":2,"ม่วง_ปลาย_ญ":1, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":1,"แดง_ปลาย_ช":3,"แดง_ปลาย_ญ":2, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "วิ่ง 400 เมตร", Category: "กรีฑา", EventNo: "5,6,7,8", "เขียว_ต้น_ช":2,"เขียว_ต้น_ญ":3,"เขียว_ปลาย_ช":3,"เขียว_ปลาย_ญ":2, "ม่วง_ต้น_ช":1,"ม่วง_ต้น_ญ":2,"ม่วง_ปลาย_ช":1,"ม่วง_ปลาย_ญ":3, "แดง_ต้น_ช":3,"แดง_ต้น_ญ":1,"แดง_ปลาย_ช":2,"แดง_ปลาย_ญ":1, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "วิ่ง 200 เมตร", Category: "กรีฑา", EventNo: "9,10,11,12", "เขียว_ต้น_ช":3,"เขียว_ต้น_ญ":1,"เขียว_ปลาย_ช":2,"เขียว_ปลาย_ญ":3, "ม่วง_ต้น_ช":2,"ม่วง_ต้น_ญ":2,"ม่วง_ปลาย_ช":3,"ม่วง_ปลาย_ญ":1, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":3,"แดง_ปลาย_ช":1,"แดง_ปลาย_ญ":2, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "วิ่ง 100 เมตร", Category: "กรีฑา", EventNo: "13,14,15,16", "เขียว_ต้น_ช":3,"เขียว_ต้น_ญ":3,"เขียว_ปลาย_ช":3,"เขียว_ปลาย_ญ":2, "ม่วง_ต้น_ช":2,"ม่วง_ต้น_ญ":1,"ม่วง_ปลาย_ช":2,"ม่วง_ปลาย_ญ":3, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":2,"แดง_ปลาย_ช":1,"แดง_ปลาย_ญ":1, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "วิ่ง 4 x 400 เมตร", Category: "กรีฑา", EventNo: "17,18,19,20", "เขียว_ต้น_ช":2,"เขียว_ต้น_ญ":2,"เขียว_ปลาย_ช":3,"เขียว_ปลาย_ญ":1, "ม่วง_ต้น_ช":3,"ม่วง_ต้น_ญ":1,"ม่วง_ปลาย_ช":1,"ม่วง_ปลาย_ญ":2, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":3,"แดง_ปลาย_ช":2,"แดง_ปลาย_ญ":3, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "วิ่ง 4 x 100 เมตร", Category: "กรีฑา", EventNo: "21,22,23,24", "เขียว_ต้น_ช":3,"เขียว_ต้น_ญ":2,"เขียว_ปลาย_ช":2,"เขียว_ปลาย_ญ":3, "ม่วง_ต้น_ช":1,"ม่วง_ต้น_ญ":3,"ม่วง_ปลาย_ช":3,"ม่วง_ปลาย_ญ":2, "แดง_ต้น_ช":2,"แดง_ต้น_ญ":1,"แดง_ปลาย_ช":1,"แดง_ปลาย_ญ":1, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 },
+        { SportName: "วิ่ง 1,500 เมตร", Category: "กรีฑา", EventNo: "25,26", "เขียว_ต้น_ช":2,"เขียว_ต้น_ญ":3,"เขียว_ปลาย_ช":3,"เขียว_ปลาย_ญ":2, "ม่วง_ต้น_ช":3,"ม่วง_ต้น_ญ":2,"ม่วง_ปลาย_ช":2,"ม่วง_ปลาย_ญ":3, "แดง_ต้น_ช":1,"แดง_ต้น_ญ":1,"แดง_ปลาย_ช":1,"แดง_ปลาย_ญ":1, "น้ำเงิน_ต้น_ช":1,"น้ำเงิน_ต้น_ญ":1,"น้ำเงิน_ปลาย_ช":1,"น้ำเงิน_ปลาย_ญ":1, "ชมพู_ต้น_ช":1,"ชมพู_ต้น_ญ":1,"ชมพู_ปลาย_ช":1,"ชมพู_ปลาย_ญ":1 }
+      ],
+      news: [
+        { NewsID: "NW01", Title: "กำหนดการแข่งขันกีฬา-กรีฑาสี ประจำปีการศึกษา 2569", Content: "โรงเรียนจอมทองกำหนดจัดการแข่งขันกีฬา-กรีฑาสี ระหว่างวันที่ 5 - 8 มกราคม 2570 ขอให้นักกีฬาทุกคณะสีรายงานตัวก่อนเวลาแข่งขัน 30 นาที", Author: "นายประจักษ์ ศรีวิทะ", Date: "2026-12-10" },
+        { NewsID: "NW02", Title: "เปิดรับลงทะเบียนนักกีฬา-กรีฑาสี ออนไลน์แล้ววันนี้", Content: "นักเรียนสามารถตรวจสอบรหัสประจำตัวและลงทะเบียนเข้าร่วมแข่งขันกีฬาและกรีฑาได้ผ่านเมนู 'ลงทะเบียนนักเรียนและนักกีฬา'", Author: "คณะกรรมการจัดการแข่งขัน", Date: "2026-12-08" }
+      ],
+      certificates: [
+        { CertCode: "Cer-69001", StudentID: "24092", FullName: "เด็กชายกรวิทย์ แก้วดี", Room: "ม.1/5", TeamColor: "สีเขียว", Award: "รางวัลชนะเลิศ เหรียญทอง", SportAndDivision: "วิ่ง 100 เมตร รุ่น ม.ต้น (ชาย)", IssueDate: "8 มกราคม พ.ศ. 2570", DirectorName: "นางสาววัลภมาภรค์ อาจนาเสียว" },
+        { CertCode: "Cer-69002", StudentID: "23104", FullName: "นายธนากร ศรีวิชัย", Room: "ม.4/1", TeamColor: "สีแดง", Award: "รางวัลรองชนะเลิศ อันดับ 1 เหรียญเงิน", SportAndDivision: "บาสเกตบอล รุ่น ม.ปลาย (ชาย)", IssueDate: "8 มกราคม พ.ศ. 2570", DirectorName: "นางสาววัลภมาภรค์ อาจนาเสียว" }
+      ]
+    };
+
+    const SPORT_ICONS = [
+      "fa-futbol", "fa-volleyball", "fa-basketball", "fa-circle-dot",
+      "fa-table-tennis-paddle-ball", "fa-feather-pointed", "fa-bowling-ball",
+      "fa-person-running", "fa-people-group", "fa-medal", "fa-trophy", "fa-stopwatch"
+    ];
+
+    let barChartInstance = null;
+    let donutChartInstance = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromLocalStorage();
+      initIconPicker();
+      generateNewCertCode();
+      updateAuthUI();
+      renderAll();
+      if (isGAS) {
+        syncWithGoogleSheets(true);
+      }
+    });
+
+    function saveToLocalStorage() {
+      localStorage.setItem('CT_SPORTS_2569_V2', JSON.stringify({
+        sports: APP_STATE.sports,
+        divisions: APP_STATE.divisions,
+        teams: APP_STATE.teams,
+        students: APP_STATE.students,
+        registrations: APP_STATE.registrations,
+        matches: APP_STATE.matches,
+        matrix: APP_STATE.matrix,
+        news: APP_STATE.news,
+        certificates: APP_STATE.certificates
+      }));
+    }
+
+    function loadFromLocalStorage() {
+      const saved = localStorage.getItem('CT_SPORTS_2569_V2');
+      if (saved) {
+        try {
+          Object.assign(APP_STATE, JSON.parse(saved));
+        } catch (e) {}
+      }
+    }
+
+    function showLoading(show, text = "กำลังบันทึกข้อมูลลง Google Sheets...") {
+      const el = document.getElementById('loadingOverlay');
+      document.getElementById('loadingText').innerText = text;
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-ocean-700 text-white border-ocean-400'
+      };
+      const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info');
+      const toast = document.createElement('div');
+      toast.className = `${colors[type]} border px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-semibold transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function syncWithGoogleSheets(silent = false) {
+      if (!isGAS) {
+        if (!silent) showToast("อัปเดตข้อมูลจาก LocalStorage เรียบร้อย (โหมดพรีวิว)", "info");
+        renderAll();
+        return;
+      }
+      if (!silent) showLoading(true, "กำลังซิงค์ข้อมูลจาก Google Sheets...");
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoading(false);
+          if (res && res.success) {
+            if (res.users && res.users.length) APP_STATE.users = res.users;
+            if (res.sports && res.sports.length) APP_STATE.sports = res.sports;
+            if (res.divisions && res.divisions.length) APP_STATE.divisions = res.divisions;
+            if (res.teams && res.teams.length) APP_STATE.teams = res.teams;
+            if (res.students && res.students.length) APP_STATE.students = res.students;
+            if (res.registrations && res.registrations.length) APP_STATE.registrations = res.registrations;
+            if (res.matches && res.matches.length) APP_STATE.matches = res.matches;
+            if (res.matrix && res.matrix.length) APP_STATE.matrix = res.matrix;
+            if (res.news && res.news.length) APP_STATE.news = res.news;
+            if (res.certificates && res.certificates.length) APP_STATE.certificates = res.certificates;
+            saveToLocalStorage();
+            renderAll();
+            if (!silent) showToast("เชื่อมต่อและอัปเดตข้อมูลจาก Google Sheets สำเร็จ!");
+          }
+        })
+        .withFailureHandler(err => {
+          showLoading(false);
+          if (!silent) showToast("ไม่สามารถเชื่อมต่อ Google Sheets: " + err.message, "error");
+        })
+        .getAllInitialData();
+    }
+
+    // =========================================================
+    // NAVIGATION & UI HELPERS
+    // =========================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('nav-active'));
+      const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (activeBtn) activeBtn.classList.add('nav-active');
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'certificates') renderCertificatesTab();
+      if (tabId === 'report') renderPrintReport();
+    }
+
+    function togglePanel(panelId) {
+      document.getElementById(panelId).classList.toggle('hidden');
+    }
+
+    function initIconPicker() {
+      const grid = document.getElementById('iconPickerGrid');
+      grid.innerHTML = SPORT_ICONS.map((ic, idx) => `
+        <button type="button" onclick="selectSportIcon('${ic}', this)"
+          class="icon-opt w-10 h-10 rounded-xl border ${idx === 0 ? 'bg-ocean-600 text-white border-ocean-600' : 'bg-white text-slate-700 border-slate-200'} flex items-center justify-center hover:border-ocean-500 transition">
+          <i class="fa-solid ${ic}"></i>
+        </button>
+      `).join('');
+    }
+
+    function selectSportIcon(iconName, btn) {
+      document.getElementById('inSportIcon').value = iconName;
+      document.querySelectorAll('.icon-opt').forEach(b => {
+        b.className = 'icon-opt w-10 h-10 rounded-xl border bg-white text-slate-700 border-slate-200 flex items-center justify-center hover:border-ocean-500 transition';
+      });
+      btn.className = 'icon-opt w-10 h-10 rounded-xl border bg-ocean-600 text-white border-ocean-600 flex items-center justify-center transition';
+    }
+
+    // =========================================================
+    // AUTHENTICATION
+    // =========================================================
+    function openLoginModal() {
+      document.getElementById('loginModal').classList.remove('hidden');
+      document.getElementById('loginModal').classList.add('flex');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('flex');
+    }
+
+    function quickLogin(user, pass) {
+      document.getElementById('loginUsername').value = user;
+      document.getElementById('loginPassword').value = pass;
+      handleLogin(new Event('submit'));
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value.trim();
+      const found = APP_STATE.users.find(x => String(x.Username) === u && String(x.Password) === p);
+
+      if (!found) {
+        showToast("ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง!", "error");
+        return;
+      }
+      APP_STATE.currentUser = found;
+      closeLoginModal();
+      updateAuthUI();
+      renderAll();
+      showToast(`ยินดีต้อนรับ ${found.FullName} (${found.Role})`, "success");
+    }
+
+    function logoutUser() {
+      APP_STATE.currentUser = null;
+      updateAuthUI();
+      renderAll();
+      showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
+    }
+
+    function updateAuthUI() {
+      const user = APP_STATE.currentUser;
+      const badge = document.getElementById('currentUserBadge');
+      const btnLogin = document.getElementById('btnOpenLogin');
+      const btnLogout = document.getElementById('btnLogout');
+      const desc = document.getElementById('rolePermissionDesc');
+
+      if (!user) {
+        badge.innerHTML = `<i class="fa-solid fa-user text-cyan-200"></i> <span>สถานะ: ผู้เยี่ยมชม (ดูข้อมูลสาธารณะ)</span>`;
+        btnLogin.classList.remove('hidden');
+        btnLogout.classList.add('hidden');
+        desc.innerText = "ดูภาพรวม ตารางแข่งขัน และตรวจสอบเกียรติบัตรได้ กรุณาเข้าสู่ระบบเพื่อบันทึกข้อมูล";
+      } else {
+        badge.innerHTML = `<i class="fa-solid fa-user-check text-amber-300"></i> <span>${user.FullName} (${user.Role} - ${user.Info})</span>`;
+        btnLogin.classList.add('hidden');
+        btnLogout.classList.remove('hidden');
+        if (user.Role === 'admin') {
+          desc.innerText = "สิทธิ์ผู้ดูแลระบบ: จัดการระบบ ออกเกียรติบัตร และแก้ไขข้อมูลได้ทุกหน้าจอ";
+        } else if (user.Role === 'Teacher') {
+          desc.innerText = "สิทธิ์ครูที่ปรึกษา: บันทึกผลการแข่งขันกีฬา-กรีฑา และออกเกียรติบัตรได้";
+        } else {
+          desc.innerText = "สิทธิ์นักเรียน: ลงทะเบียนแข่งขันกีฬา-กรีฑา และพิมพ์เกียรติบัตรของตนเองได้";
+          document.getElementById('lookupStudentId').value = user.Username;
+          lookupStudentById(true);
+        }
+      }
+
+      const isAdmin = user && user.Role === 'admin';
+      const isStaff = user && (user.Role === 'admin' || user.Role === 'Teacher');
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? '' : 'none');
+      document.querySelectorAll('.staff-only').forEach(el => el.style.display = isStaff ? '' : 'none');
+    }
+
+    // =========================================================
+    // RENDER ALL
+    // =========================================================
+    function renderAll() {
+      populateDropdowns();
+      renderDashboard();
+      renderSportsTab();
+      renderTeamsTab();
+      renderRegistrationsTable();
+      renderMatchesTable();
+      renderStandingsTable();
+      renderMatrixTable();
+      renderCertificatesTab();
+      renderNewsTab();
+      renderPrintReport();
+    }
+
+    function populateDropdowns() {
+      const sportOptions = APP_STATE.sports.map(s => `<option value="${s.Name}">${s.Name} (${s.Category})</option>`).join('');
+      ['inDivSport', 'regStuSport', 'mSportName'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = sportOptions;
+      });
+
+      const teamOptions = APP_STATE.teams.map(t => `<option value="${t.ColorName}">${t.ColorName}</option>`).join('');
+      ['regStuTeam', 'certTeamColor'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = teamOptions;
+      });
+
+      const filterRegTeam = document.getElementById('filterRegTeam');
+      if (filterRegTeam) {
+        filterRegTeam.innerHTML = `<option value="ALL">ทุกคณะสี</option>` + teamOptions;
+      }
+
+      const certRegSelect = document.getElementById('certSelectRegistration');
+      if (certRegSelect) {
+        certRegSelect.innerHTML = `<option value="">-- เลือกรายชื่อนักกีฬาที่ลงทะเบียนในระบบ (หรือกรอกข้อมูลด้านล่าง) --</option>` +
+          APP_STATE.registrations.map(r => `<option value="${r.RegID}">${r.StudentID} - ${r.FullName} (${r.Room} / ${r.TeamColor}) - ${r.SportName} ${r.Division}</option>`).join('');
+      }
+    }
+
+    function getTeamColorHex(teamName) {
+      const t = APP_STATE.teams.find(x => x.ColorName === teamName);
+      return t ? t.HexColor : '#0d9488';
+    }
+
+    // =========================================================
+    // 1. DASHBOARD
+    // =========================================================
+    function renderDashboard() {
+      const sportsCount = APP_STATE.sports.filter(s => s.Category === 'กีฬา').length;
+      const athleticsCount = APP_STATE.sports.filter(s => s.Category === 'กรีฑา').length;
+      const regCount = APP_STATE.registrations.length;
+
+      let totalGold = 0, totalSilver = 0, totalBronze = 0;
+      APP_STATE.teams.forEach(t => {
+        totalGold += Number(t.Gold || 0);
+        totalSilver += Number(t.Silver || 0);
+        totalBronze += Number(t.Bronze || 0);
+      });
+      const allMedals = totalGold + totalSilver + totalBronze;
+      const sportMedals = Math.round(allMedals * 0.55);
+      const athleticsMedals = allMedals - sportMedals;
+
+      document.getElementById('kpi-sports').innerText = sportsCount;
+      document.getElementById('kpi-athletics').innerText = athleticsCount;
+      document.getElementById('kpi-athletes').innerText = regCount;
+      document.getElementById('kpi-medals-all').innerText = allMedals;
+      document.getElementById('kpi-medals-sport').innerText = sportMedals;
+      document.getElementById('kpi-medals-athletics').innerText = athleticsMedals;
+      document.getElementById('kpi-certs-count').innerText = `${APP_STATE.certificates.length} ฉบับ`;
+
+      const counts = {};
+      APP_STATE.sports.forEach(s => counts[s.Name] = 1);
+      APP_STATE.registrations.forEach(r => counts[r.SportName] = (counts[r.SportName] || 0) + 1);
+      const top5 = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxVal = top5[0] ? top5[0][1] : 1;
+
+      document.getElementById('top5SportsList').innerHTML = top5.map(([name, val], idx) => `
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>${idx + 1}. ${name}</span>
+            <span class="text-ocean-700">${val} คน</span>
+          </div>
+          <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+            <div class="bg-gradient-to-r from-ocean-500 to-sea-500 h-2 rounded-full" style="width:${(val / maxVal) * 100}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const sortedTeams = [...APP_STATE.teams].sort((a, b) => {
+        const ptsA = Number(a.Points || 0) + Number(a.BonusPoints || 0);
+        const ptsB = Number(b.Points || 0) + Number(b.BonusPoints || 0);
+        return ptsB - ptsA || Number(b.Gold) - Number(a.Gold);
+      });
+
+      document.getElementById('dashStandingsBody').innerHTML = sortedTeams.map((t, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-bold">${i + 1}</td>
+          <td class="p-2.5 font-bold flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full inline-block" style="background:${t.HexColor}"></span>
+            ${t.ColorName}
+          </td>
+          <td class="p-2.5 text-center font-semibold text-amber-600">${t.Gold}</td>
+          <td class="p-2.5 text-center font-semibold text-slate-500">${t.Silver}</td>
+          <td class="p-2.5 text-center font-semibold text-orange-600">${t.Bronze}</td>
+          <td class="p-2.5 text-right font-extrabold text-ocean-800">${Number(t.Points || 0) + Number(t.BonusPoints || 0)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('dashNewsList').innerHTML = APP_STATE.news.slice(0, 3).map(n => `
+        <div class="p-3 rounded-xl bg-ocean-50/60 border border-ocean-100">
+          <div class="flex justify-between items-start gap-2">
+            <h4 class="font-bold text-sm text-ocean-900">${n.Title}</h4>
+            <span class="text-[11px] text-slate-400 shrink-0">${n.Date}</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1 line-clamp-2">${n.Content}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('dashMatchesBody').innerHTML = APP_STATE.matches.slice(0, 5).map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-mono text-xs">${m.MatchID}</td>
+          <td class="p-2.5 text-xs">${m.Date} ${m.Time}</td>
+          <td class="p-2.5 font-semibold">${m.SportName}</td>
+          <td class="p-2.5 text-xs text-slate-500">${m.Venue}</td>
+          <td class="p-2.5 text-center font-bold">
+            <span style="color:${getTeamColorHex(m.Team1)}">${m.Team1}</span> vs <span style="color:${getTeamColorHex(m.Team2)}">${m.Team2}</span>
+          </td>
+          <td class="p-2.5 text-center font-extrabold text-ocean-800">${m.Score1} - ${m.Score2}</td>
+          <td class="p-2.5 text-center">${renderStatusBadge(m.Status)}</td>
+        </tr>
+      `).join('');
+
+      renderCharts(sortedTeams, totalGold, totalSilver, totalBronze);
+    }
+
+    function renderCharts(sortedTeams, g, s, b) {
+      const ctx1 = document.getElementById('teamScoreChart');
+      if (ctx1) {
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: sortedTeams.map(t => t.ColorName),
+            datasets: [
+              {
+                label: 'คะแนนรวม (Points)',
+                data: sortedTeams.map(t => Number(t.Points || 0) + Number(t.BonusPoints || 0)),
+                backgroundColor: sortedTeams.map(t => t.HexColor),
+                borderRadius: 8
+              },
+              {
+                label: 'เหรียญทอง (Gold)',
+                data: sortedTeams.map(t => Number(t.Gold || 0)),
+                backgroundColor: '#f59e0b',
+                borderRadius: 8
+              }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      const ctx2 = document.getElementById('medalShareChart');
+      if (ctx2) {
+        if (donutChartInstance) donutChartInstance.destroy();
+        donutChartInstance = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['เหรียญทอง', 'เหรียญเงิน', 'เหรียญทองแดง'],
+            datasets: [{ data: [g, s, b], backgroundColor: ['#f59e0b', '#94a3b8', '#d97706'] }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // 2-7. SPORTS, TEAMS, REGISTER, MATCHES, STANDINGS, MATRIX
+    // =========================================================
+    function renderSportsTab() {
+      const q = document.getElementById('searchSportInput').value.toLowerCase();
+      const cat = document.getElementById('filterSportCat').value;
+      const filtered = APP_STATE.sports.filter(s => s.Name.toLowerCase().includes(q) && (cat === 'ALL' || s.Category === cat));
+
+      document.getElementById('sportsCardGrid').innerHTML = filtered.map(s => `
+        <div class="p-4 rounded-2xl border border-cyan-100 bg-gradient-to-br from-white to-ocean-50/50 flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl ${s.Category === 'กีฬา' ? 'bg-ocean-600' : 'bg-sea-600'} text-white flex items-center justify-center text-xl shadow">
+              <i class="fa-solid ${s.Icon || 'fa-trophy'}"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-slate-800">${s.Name}</h4>
+              <div class="flex gap-1.5 mt-1">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${s.Category === 'กีฬา' ? 'bg-ocean-100 text-ocean-800' : 'bg-sky-100 text-sky-800'}">${s.Category}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${s.Type}</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="deleteSport('${s.ID}')" class="admin-only text-rose-400 hover:text-rose-600 p-2"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join('');
+
+      document.getElementById('divisionsTableBody').innerHTML = APP_STATE.divisions.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs">${d.ID}</td>
+          <td class="p-3 font-bold text-ocean-900">${d.SportName}</td>
+          <td class="p-3">${d.Level}</td>
+          <td class="p-3">${d.Gender}</td>
+          <td class="p-3 text-center admin-only"><button onclick="deleteDivision('${d.ID}')" class="text-rose-500 text-xs font-semibold">ลบ</button></td>
+        </tr>
+      `).join('');
+      updateAuthUI();
+    }
+
+    function handleAddSport(e) {
+      e.preventDefault();
+      const newObj = {
+        ID: "SP" + String(Date.now()).slice(-4),
+        Name: document.getElementById('inSportName').value.trim(),
+        Category: document.getElementById('inSportCategory').value,
+        Type: document.getElementById('inSportType').value,
+        Icon: document.getElementById('inSportIcon').value
+      };
+      APP_STATE.sports.push(newObj);
+      saveToLocalStorage();
+      syncAddToGAS("Sports", newObj);
+      e.target.reset();
+      togglePanel('panelAddSport');
+      renderAll();
+      showToast("เพิ่มชนิดกีฬา/กรีฑาเรียบร้อยแล้ว!");
+    }
+
+    function deleteSport(id) {
+      APP_STATE.sports = APP_STATE.sports.filter(s => s.ID !== id);
+      saveToLocalStorage();
+      if (isGAS) google.script.run.deleteRecordFromSheet("Sports", "ID", id);
+      renderAll();
+      showToast("ลบรายการเรียบร้อยแล้ว", "info");
+    }
+
+    function handleAddDivision(e) {
+      e.preventDefault();
+      const newObj = {
+        ID: "DV" + String(Date.now()).slice(-4),
+        SportName: document.getElementById('inDivSport').value,
+        Level: document.getElementById('inDivLevel').value,
+        Gender: document.getElementById('inDivGender').value
+      };
+      APP_STATE.divisions.push(newObj);
+      saveToLocalStorage();
+      syncAddToGAS("Divisions", newObj);
+      togglePanel('panelAddDivision');
+      renderAll();
+      showToast("เพิ่มรุ่นการแข่งขันสำเร็จ!");
+    }
+
+    function deleteDivision(id) {
+      APP_STATE.divisions = APP_STATE.divisions.filter(d => d.ID !== id);
+      saveToLocalStorage();
+      if (isGAS) google.script.run.deleteRecordFromSheet("Divisions", "ID", id);
+      renderAll();
+    }
+
+    function renderTeamsTab() {
+      document.getElementById('teamsCardContainer').innerHTML = APP_STATE.teams.map(t => `
+        <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+          <div class="p-4 text-white flex items-center justify-between" style="background:${t.HexColor}">
+            <div class="flex items-center gap-2.5"><i class="fa-solid fa-flag text-xl"></i><h3 class="text-lg font-extrabold">${t.ColorName}</h3></div>
+            <span class="text-xs font-mono bg-black/20 px-2 py-0.5 rounded">${t.HexColor}</span>
+          </div>
+          <div class="p-4 space-y-2 text-sm">
+            <p><span class="text-slate-500">ประธานคณะสี (ครู):</span> <b class="text-slate-800">${t.TeacherChair}</b></p>
+            <p><span class="text-slate-500">ประธานคณะสี (นักเรียน):</span> <b class="text-slate-800">${t.StudentChair}</b></p>
+            <div class="pt-2 border-t flex justify-between text-xs font-bold">
+              <span>🥇 ${t.Gold} | 🥈 ${t.Silver} | 🥉 ${t.Bronze}</span>
+              <span class="text-ocean-700">คะแนนรวม: ${Number(t.Points || 0) + Number(t.BonusPoints || 0)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddTeam(e) {
+      e.preventDefault();
+      const newTeam = {
+        ID: "TM" + String(Date.now()).slice(-4),
+        ColorName: document.getElementById('inTeamName').value.trim(),
+        HexColor: document.getElementById('inTeamHex').value.trim(),
+        TeacherChair: document.getElementById('inTeamTeacher').value.trim(),
+        StudentChair: document.getElementById('inTeamStudent').value.trim(),
+        Played: 0, Win: 0, Draw: 0, Loss: 0, GF: 0, GA: 0, Points: 0, Gold: 0, Silver: 0, Bronze: 0, BonusPoints: 0
+      };
+      APP_STATE.teams.push(newTeam);
+      saveToLocalStorage();
+      syncAddToGAS("Teams", newTeam);
+      e.target.reset();
+      togglePanel('panelAddTeam');
+      renderAll();
+      showToast("เพิ่มข้อมูลทีม / คณะสี เรียบร้อยแล้ว!");
+    }
+
+    function lookupStudentById(silent = false) {
+      const id = document.getElementById('lookupStudentId').value.trim();
+      if (!id) return;
+      const stu = APP_STATE.students.find(s => String(s.StudentID) === id);
+      if (stu) {
+        document.getElementById('regStuId').value = stu.StudentID;
+        document.getElementById('regStuName').value = stu.FullName;
+        document.getElementById('regStuGender').value = stu.Gender;
+        document.getElementById('regStuRoom').value = stu.Room;
+        document.getElementById('regStuTeam').value = stu.TeamColor;
+        if (!silent) showToast(`พบข้อมูลนักเรียน: ${stu.FullName} (${stu.TeamColor})`, "success");
+      } else {
+        document.getElementById('regStuId').value = id;
+        if (!silent) showToast("ไม่พบรหัสในฐานข้อมูลเบื้องต้น สามารถกรอกข้อมูลใหม่ได้ทันที", "info");
+      }
+    }
+
+    function handleRegisterAthlete(e) {
+      e.preventDefault();
+      const reg = {
+        RegID: "REG" + String(Date.now()).slice(-4),
+        StudentID: document.getElementById('regStuId').value.trim(),
+        FullName: document.getElementById('regStuName').value.trim(),
+        Gender: document.getElementById('regStuGender').value,
+        Room: document.getElementById('regStuRoom').value.trim(),
+        TeamColor: document.getElementById('regStuTeam').value,
+        SportName: document.getElementById('regStuSport').value,
+        Division: document.getElementById('regStuDivision').value.trim(),
+        Timestamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+      if (!APP_STATE.students.some(s => String(s.StudentID) === reg.StudentID)) {
+        const stuObj = { StudentID: reg.StudentID, FullName: reg.FullName, Gender: reg.Gender, Room: reg.Room, TeamColor: reg.TeamColor };
+        APP_STATE.students.push(stuObj);
+        syncAddToGAS("Student", stuObj);
+      }
+      APP_STATE.registrations.unshift(reg);
+      saveToLocalStorage();
+      syncAddToGAS("Registrations", reg);
+      resetRegisterForm();
+      renderAll();
+      showToast("ลงทะเบียนนักกีฬาเรียบร้อยแล้ว!");
+    }
+
+    function resetRegisterForm() {
+      ['lookupStudentId', 'regStuId', 'regStuName', 'regStuRoom', 'regStuDivision'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function renderRegistrationsTable() {
+      const q = document.getElementById('filterRegSearch').value.toLowerCase();
+      const team = document.getElementById('filterRegTeam').value;
+      const list = APP_STATE.registrations.filter(r => `${r.StudentID} ${r.FullName} ${r.Room} ${r.SportName}`.toLowerCase().includes(q) && (team === 'ALL' || r.TeamColor === team));
+
+      document.getElementById('registrationsTableBody').innerHTML = list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs font-bold">${r.StudentID}</td>
+          <td class="p-3 font-semibold">${r.FullName}</td>
+          <td class="p-3">${r.Gender}</td>
+          <td class="p-3">${r.Room}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background:${getTeamColorHex(r.TeamColor)}">${r.TeamColor}</span></td>
+          <td class="p-3 font-bold text-ocean-800">${r.SportName}</td>
+          <td class="p-3 text-xs">${r.Division}</td>
+          <td class="p-3 text-center admin-only"><button onclick="deleteRegistration('${r.RegID}')" class="text-rose-500"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('');
+      updateAuthUI();
+    }
+
+    function deleteRegistration(regId) {
+      APP_STATE.registrations = APP_STATE.registrations.filter(r => r.RegID !== regId);
+      saveToLocalStorage();
+      if (isGAS) google.script.run.deleteRecordFromSheet("Registrations", "RegID", regId);
+      renderAll();
+    }
+
+    function handleCreateMatch(e) {
+      e.preventDefault();
+      const t1 = document.getElementById('mTeam1').value;
+      const t2 = document.getElementById('mTeam2').value;
+      if (t1 === t2) { showToast("กรุณาเลือกคณะสีคู่แข่งขันที่แตกต่างกัน", "error"); return; }
+      const matchObj = {
+        MatchID: "M" + String(Date.now()).slice(-4),
+        Date: document.getElementById('mDate').value,
+        Time: document.getElementById('mTime').value,
+        SportName: document.getElementById('mSportName').value,
+        Round: document.getElementById('mRound').value,
+        Group: document.getElementById('mGroup').value,
+        Venue: document.getElementById('mVenue').value.trim(),
+        Team1: t1, Team2: t2, Score1: 0, Score2: 0, Status: "รอแข่งขัน"
+      };
+      APP_STATE.matches.unshift(matchObj);
+      saveToLocalStorage();
+      syncAddToGAS("Matches", matchObj);
+      togglePanel('panelCreateMatch');
+      renderAll();
+      showToast("สร้างตารางการแข่งขันเรียบร้อยแล้ว!");
+    }
+
+    function renderMatchesTable() {
+      document.getElementById('matchesTableBody').innerHTML = APP_STATE.matches.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs font-bold">${m.MatchID}</td>
+          <td class="p-3 text-xs">${m.Date}<br><span class="text-slate-500">${m.Time} น.</span></td>
+          <td class="p-3"><div class="font-bold text-ocean-900">${m.SportName}</div><div class="text-[11px] text-slate-500">${m.Round} ${m.Group !== '-' ? '(' + m.Group + ')' : ''}</div></td>
+          <td class="p-3 text-xs">${m.Venue}</td>
+          <td class="p-3 text-center font-bold">
+            <span class="px-2 py-0.5 rounded text-white text-xs" style="background:${getTeamColorHex(m.Team1)}">${m.Team1}</span>
+            <span class="mx-1 text-slate-400">VS</span>
+            <span class="px-2 py-0.5 rounded text-white text-xs" style="background:${getTeamColorHex(m.Team2)}">${m.Team2}</span>
+          </td>
+          <td class="p-3 text-center text-base font-extrabold text-ocean-900">${m.Score1} - ${m.Score2}</td>
+          <td class="p-3 text-center">${renderStatusBadge(m.Status)}</td>
+          <td class="p-3 text-center staff-only">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="openScoreModal('${m.MatchID}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">ลงสกอร์</button>
+              <button onclick="deleteMatch('${m.MatchID}')" class="admin-only bg-rose-500 text-white text-xs px-2 py-1 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+      updateAuthUI();
+    }
+
+    function renderStatusBadge(status) {
+      if (status === 'กำลังแข่งขัน') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 animate-pulse">● LIVE</span>`;
+      if (status === 'จบการแข่งขัน') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">จบการแข่งขัน</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">รอแข่งขัน</span>`;
+    }
+
+    function openScoreModal(matchId) {
+      const m = APP_STATE.matches.find(x => x.MatchID === matchId);
+      if (!m) return;
+      document.getElementById('scoreMatchId').value = m.MatchID;
+      document.getElementById('scoreModalSubtitle').innerText = `${m.SportName} | ${m.Venue}`;
+      document.getElementById('scoreTeam1Label').innerText = m.Team1;
+      document.getElementById('scoreTeam2Label').innerText = m.Team2;
+      document.getElementById('inScore1').value = m.Score1;
+      document.getElementById('inScore2').value = m.Score2;
+      document.getElementById('inMatchStatus').value = m.Status;
+      document.getElementById('scoreModal').classList.remove('hidden');
+      document.getElementById('scoreModal').classList.add('flex');
+    }
+
+    function saveMatchScore() {
+      const id = document.getElementById('scoreMatchId').value;
+      const s1 = Number(document.getElementById('inScore1').value);
+      const s2 = Number(document.getElementById('inScore2').value);
+      const st = document.getElementById('inMatchStatus').value;
+      const m = APP_STATE.matches.find(x => x.MatchID === id);
+      if (m) {
+        m.Score1 = s1; m.Score2 = s2; m.Status = st;
+        recalculateStandingsFromMatches();
+        saveToLocalStorage();
+        if (isGAS) google.script.run.updateRecordInSheet("Matches", "MatchID", id, { Score1: s1, Score2: s2, Status: st });
+        document.getElementById('scoreModal').classList.add('hidden');
+        renderAll();
+        showToast("บันทึกสกอร์และอัปเดตตารางคะแนนเรียบร้อย!");
+      }
+    }
+
+    function recalculateStandingsFromMatches() {
+      APP_STATE.teams.forEach(t => { t.Played = 0; t.Win = 0; t.Draw = 0; t.Loss = 0; t.GF = 0; t.GA = 0; t.Points = 0; });
+      APP_STATE.matches.filter(m => m.Status === 'จบการแข่งขัน').forEach(m => {
+        const t1 = APP_STATE.teams.find(t => t.ColorName === m.Team1);
+        const t2 = APP_STATE.teams.find(t => t.ColorName === m.Team2);
+        if (t1 && t2) {
+          t1.Played++; t2.Played++;
+          t1.GF += Number(m.Score1); t1.GA += Number(m.Score2);
+          t2.GF += Number(m.Score2); t2.GA += Number(m.Score1);
+          if (m.Score1 > m.Score2) { t1.Win++; t1.Points += 3; t2.Loss++; }
+          else if (m.Score1 < m.Score2) { t2.Win++; t2.Points += 3; t1.Loss++; }
+          else { t1.Draw++; t2.Draw++; t1.Points += 1; t2.Points += 1; }
+        }
+      });
+    }
+
+    function deleteMatch(id) {
+      APP_STATE.matches = APP_STATE.matches.filter(m => m.MatchID !== id);
+      recalculateStandingsFromMatches();
+      saveToLocalStorage();
+      if (isGAS) google.script.run.deleteRecordFromSheet("Matches", "MatchID", id);
+      renderAll();
+    }
+
+    function renderStandingsTable() {
+      const sorted = [...APP_STATE.teams].sort((a, b) => (Number(b.Points || 0) + Number(b.BonusPoints || 0)) - (Number(a.Points || 0) + Number(a.BonusPoints || 0)) || Number(b.Gold) - Number(a.Gold));
+      document.getElementById('standingsFullTableBody').innerHTML = sorted.map((t, idx) => {
+        const diff = Number(t.GF || 0) - Number(t.GA || 0);
+        const totalPts = Number(t.Points || 0) + Number(t.BonusPoints || 0);
+        return `
+          <tr class="hover:bg-ocean-50/40">
+            <td class="p-2.5 text-center font-extrabold">${idx + 1}</td>
+            <td class="p-2.5 font-bold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full" style="background:${t.HexColor}"></span>${t.ColorName}</td>
+            <td class="p-2.5 text-center">${t.Played}</td>
+            <td class="p-2.5 text-center text-emerald-600 font-semibold">${t.Win}</td>
+            <td class="p-2.5 text-center">${t.Draw}</td>
+            <td class="p-2.5 text-center text-rose-600">${t.Loss}</td>
+            <td class="p-2.5 text-center">${t.GF}</td>
+            <td class="p-2.5 text-center">${t.GA}</td>
+            <td class="p-2.5 text-center font-semibold">${diff >= 0 ? '+' + diff : diff}</td>
+            <td class="p-2.5 text-center font-extrabold text-ocean-900 bg-ocean-50">${totalPts}</td>
+            <td class="p-2.5 text-center font-bold text-amber-600">${t.Gold}</td>
+            <td class="p-2.5 text-center font-bold text-slate-500">${t.Silver}</td>
+            <td class="p-2.5 text-center font-bold text-orange-600">${t.Bronze}</td>
+            <td class="p-2.5 text-center admin-only"><button onclick="openEditMedalPanel('${t.ID}')" class="bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">แก้ไขเหรียญ/คะแนน</button></td>
+          </tr>
+        `;
+      }).join('');
+      updateAuthUI();
+    }
+
+    function openEditMedalPanel(teamId) {
+      const t = APP_STATE.teams.find(x => x.ID === teamId);
+      if (!t) return;
+      document.getElementById('editMedalTeamId').value = t.ID;
+      document.getElementById('editMedalTeamTitle').innerText = t.ColorName;
+      document.getElementById('inEditGold').value = t.Gold || 0;
+      document.getElementById('inEditSilver').value = t.Silver || 0;
+      document.getElementById('inEditBronze').value = t.Bronze || 0;
+      document.getElementById('inEditBonus').value = t.BonusPoints || 0;
+      const panel = document.getElementById('editMedalPanel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function saveTeamMedalsAndPoints() {
+      const id = document.getElementById('editMedalTeamId').value;
+      const t = APP_STATE.teams.find(x => x.ID === id);
+      if (!t) return;
+      t.Gold = Number(document.getElementById('inEditGold').value);
+      t.Silver = Number(document.getElementById('inEditSilver').value);
+      t.Bronze = Number(document.getElementById('inEditBronze').value);
+      t.BonusPoints = Number(document.getElementById('inEditBonus').value);
+      saveToLocalStorage();
+      if (isGAS) google.script.run.updateRecordInSheet("Teams", "ID", id, { Gold: t.Gold, Silver: t.Silver, Bronze: t.Bronze, BonusPoints: t.BonusPoints });
+      document.getElementById('editMedalPanel').classList.add('hidden');
+      renderAll();
+      showToast("บันทึกเหรียญรางวัลและคะแนนลง Google Sheets เรียบร้อยแล้ว!");
+    }
+
+    const MATRIX_KEYS = [
+      "เขียว_ต้น_ช", "เขียว_ต้น_ญ", "เขียว_ปลาย_ช", "เขียว_ปลาย_ญ",
+      "ม่วง_ต้น_ช", "ม่วง_ต้น_ญ", "ม่วง_ปลาย_ช", "ม่วง_ปลาย_ญ",
+      "แดง_ต้น_ช", "แดง_ต้น_ญ", "แดง_ปลาย_ช", "แดง_ปลาย_ญ",
+      "น้ำเงิน_ต้น_ช", "น้ำเงิน_ต้น_ญ", "น้ำเงิน_ปลาย_ช", "น้ำเงิน_ปลาย_ญ",
+      "ชมพู_ต้น_ช", "ชมพู_ต้น_ญ", "ชมพู_ปลาย_ช", "ชมพู_ปลาย_ญ"
+    ];
+
+    function setMatrixFilter(mode) {
+      APP_STATE.matrixFilter = mode;
+      ['btnMatrixAll', 'btnMatrixSport', 'btnMatrixAthletics'].forEach(id => document.getElementById(id).className = "px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white");
+      const activeMap = { 'ALL': 'btnMatrixAll', 'กีฬา': 'btnMatrixSport', 'กรีฑา': 'btnMatrixAthletics' };
+      document.getElementById(activeMap[mode]).className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-ocean-600 text-white shadow-sm";
+      renderMatrixTable();
+    }
+
+    function renderMatrixTable() {
+      const mode = APP_STATE.matrixFilter;
+      const sportRows = APP_STATE.matrix.filter(r => r.Category === 'กีฬา');
+      const athRows = APP_STATE.matrix.filter(r => r.Category === 'กรีฑา');
+      const sumCols = (rows) => {
+        const sums = Array(20).fill(0);
+        rows.forEach(r => MATRIX_KEYS.forEach((k, idx) => sums[idx] += Number(r[k] || 0)));
+        return sums;
+      };
+      const sportColSums = sumCols(sportRows);
+      const athColSums = sumCols(athRows);
+      const grandColSums = sportColSums.map((v, i) => v + athColSums[i]);
+
+      const teamTotals = [0, 1, 2, 3, 4].map(tIdx => {
+        const sSum = sportColSums.slice(tIdx * 4, tIdx * 4 + 4).reduce((a, b) => a + b, 0);
+        const aSum = athColSums.slice(tIdx * 4, tIdx * 4 + 4).reduce((a, b) => a + b, 0);
+        return { name: ["สีเขียว", "สีม่วง", "สีแดง", "สีน้ำเงิน", "สีชมพู"][tIdx], hex: ["#10b981", "#8b5cf6", "#ef4444", "#3b82f6", "#ec4899"][tIdx], sport: sSum, athletics: aSum, grand: sSum + aSum };
+      });
+
+      document.getElementById('matrixGrandSummaryCards').innerHTML = teamTotals.map(t => {
+        const displayVal = mode === 'กีฬา' ? t.sport : (mode === 'กรีฑา' ? t.athletics : t.grand);
+        const label = mode === 'กีฬา' ? 'คะแนนรวมกีฬา' : (mode === 'กรีฑา' ? 'คะแนนรวมกรีฑา' : 'ถ้วยรวม (กีฬา+กรีฑา)');
+        return `<div class="p-3 rounded-xl text-white shadow-sm text-center" style="background:${t.hex}"><div class="font-bold text-sm">${t.name}</div><div class="text-2xl font-extrabold my-0.5">${displayVal}</div><div class="text-[10px] opacity-90">${label}</div></div>`;
+      }).join('');
+
+      const canEdit = APP_STATE.currentUser && (APP_STATE.currentUser.Role === 'admin' || APP_STATE.currentUser.Role === 'Teacher');
+      const bgTints = ["bg-emerald-50/60","bg-emerald-50/60","bg-emerald-50/60","bg-emerald-50/60","bg-purple-50/60","bg-purple-50/60","bg-purple-50/60","bg-purple-50/60","bg-red-50/60","bg-red-50/60","bg-red-50/60","bg-red-50/60","bg-blue-50/60","bg-blue-50/60","bg-blue-50/60","bg-blue-50/60","bg-pink-50/60","bg-pink-50/60","bg-pink-50/60","bg-pink-50/60"];
+      let html = '';
+      if (mode === 'ALL' || mode === 'กีฬา') {
+        sportRows.forEach(r => html += renderMatrixDataRow(r, 'bg-amber-50/70', bgTints, canEdit));
+        html += renderMatrixSummaryRow('รวมกีฬา (ม.ต้น/ม.ปลาย)', sportColSums, teamTotals.map(t => t.sport));
+      }
+      if (mode === 'ALL' || mode === 'กรีฑา') {
+        athRows.forEach(r => html += renderMatrixDataRow(r, 'bg-orange-50/70', bgTints, canEdit));
+        html += renderMatrixSummaryRow('รวมกรีฑา (ม.ต้น/ม.ปลาย)', athColSums, teamTotals.map(t => t.athletics));
+      }
+      if (mode === 'ALL') html += renderMatrixSummaryRow('ถ้วยรวม (กีฬา + กรีฑา) สี', grandColSums, teamTotals.map(t => t.grand), true);
+      document.getElementById('matrixTableBody').innerHTML = html;
+    }
+
+    function renderMatrixDataRow(row, labelBg, bgTints, canEdit) {
+      const cells = MATRIX_KEYS.map((k, idx) => {
+        const val = row[k] || 0;
+        if (canEdit) return `<td class="border border-slate-300 ${bgTints[idx]} p-0"><input type="number" min="0" max="10" value="${val}" onchange="updateMatrixCell('${row.SportName}','${k}',this.value)" class="w-full text-center bg-transparent py-1 font-semibold focus:bg-white outline-none"></td>`;
+        return `<td class="border border-slate-300 ${bgTints[idx]} p-1">${val}</td>`;
+      }).join('');
+      return `<tr><td class="border border-slate-300 ${labelBg} p-1.5 text-left font-bold">${row.SportName}</td><td class="border border-slate-300 ${labelBg} p-1.5 text-slate-600">${row.EventNo}</td>${cells}</tr>`;
+    }
+
+    function renderMatrixSummaryRow(title, colSums, teamTotals, isGrand = false) {
+      const teamColors = ["bg-emerald-500", "bg-purple-600", "bg-red-500", "bg-blue-500", "bg-pink-500"];
+      const subCells = colSums.map((v, idx) => `<td class="border border-slate-400 ${teamColors[Math.floor(idx / 4)]} text-white font-bold p-1">${v}</td>`).join('');
+      const mergedCells = teamTotals.map((tot, idx) => `<td colspan="4" class="border border-slate-400 ${teamColors[idx]} text-white font-extrabold text-sm p-1.5">${tot}</td>`).join('');
+      return `<tr class="font-bold"><td colspan="2" class="border border-slate-400 bg-slate-100 p-1.5 text-right">รวมย่อย</td>${subCells}</tr><tr class="${isGrand ? 'text-sm' : ''}"><td colspan="2" class="border border-slate-400 ${isGrand ? 'bg-amber-200 font-extrabold' : 'bg-slate-200 font-bold'} p-1.5 text-right">${title}</td>${mergedCells}</tr>`;
+    }
+
+    function updateMatrixCell(sportName, key, val) {
+      const row = APP_STATE.matrix.find(r => r.SportName === sportName);
+      if (row) {
+        row[key] = Number(val);
+        saveToLocalStorage();
+        if (isGAS) google.script.run.updateRecordInSheet("MatrixScores", "SportName", sportName, { [key]: Number(val) });
+        renderMatrixTable();
+        showToast(`อัปเดตคะแนน ${sportName} เรียบร้อยแล้ว`);
+      }
+    }
+
+    // =========================================================
+    // 8 (ข้อ 2.12). CERTIFICATES MANAGEMENT & PREVIEW
+    // =========================================================
+    function generateNewCertCode() {
+      const rand = Math.floor(10000 + Math.random() * 90000);
+      const el = document.getElementById('certCodeInput');
+      if (el) el.value = `Cer-${rand}`;
+    }
+
+    function fillCertFromRegistration() {
+      const regId = document.getElementById('certSelectRegistration').value;
+      const reg = APP_STATE.registrations.find(r => r.RegID === regId);
+      if (!reg) return;
+      document.getElementById('certFullName').value = reg.FullName;
+      document.getElementById('certRoom').value = reg.Room;
+      document.getElementById('certTeamColor').value = reg.TeamColor;
+      document.getElementById('certSportDiv').value = `${reg.SportName} รุ่น ${reg.Division}`;
+      previewCurrentFormCert();
+      showToast("ดึงข้อมูลนักกีฬาเข้าแบบฟอร์มเกียรติบัตรแล้ว", "info");
+    }
+
+    function previewCurrentFormCert() {
+      const code = document.getElementById('certCodeInput').value;
+      const name = document.getElementById('certFullName').value || "ชื่อ-นามสกุล นักเรียน";
+      const room = document.getElementById('certRoom').value || "-";
+      const team = document.getElementById('certTeamColor').value || "-";
+      const award = document.getElementById('certAward').value;
+      const sport = document.getElementById('certSportDiv').value || "-";
+
+      updateCertificatePreviewBox({
+        CertCode: code,
+        FullName: name,
+        Room: room,
+        TeamColor: team,
+        Award: award,
+        SportAndDivision: sport
+      });
+    }
+
+    function updateCertificatePreviewBox(cert) {
+      document.getElementById('pvCertName').innerText = cert.FullName;
+      document.getElementById('pvCertRoom').innerText = cert.Room;
+      document.getElementById('pvCertTeam').innerText = cert.TeamColor;
+      document.getElementById('pvCertAward').innerText = cert.Award;
+      document.getElementById('pvCertSport').innerText = cert.SportAndDivision;
+      document.getElementById('pvCertCode').innerText = cert.CertCode;
+    }
+
+    function handleIssueCertificate(e) {
+      e.preventDefault();
+      const regId = document.getElementById('certSelectRegistration').value;
+      const reg = APP_STATE.registrations.find(r => r.RegID === regId);
+
+      const certObj = {
+        CertCode: document.getElementById('certCodeInput').value.trim(),
+        StudentID: reg ? reg.StudentID : "-",
+        FullName: document.getElementById('certFullName').value.trim(),
+        Room: document.getElementById('certRoom').value.trim(),
+        TeamColor: document.getElementById('certTeamColor').value,
+        Award: document.getElementById('certAward').value,
+        SportAndDivision: document.getElementById('certSportDiv').value.trim(),
+        IssueDate: "8 มกราคม พ.ศ. 2570",
+        DirectorName: "นางสาววัลภมาภรค์ อาจนาเสียว"
+      };
+
+      APP_STATE.certificates.unshift(certObj);
+      saveToLocalStorage();
+      syncAddToGAS("Certificates", certObj);
+      updateCertificatePreviewBox(certObj);
+      generateNewCertCode();
+      renderAll();
+      showToast(`บันทึกเกียรติบัตรรหัส ${certObj.CertCode} เรียบร้อยแล้ว!`);
+    }
+
+    function renderCertificatesTab() {
+      renderCertificatesTable();
+      if (APP_STATE.certificates.length > 0) {
+        updateCertificatePreviewBox(APP_STATE.certificates[0]);
+      }
+    }
+
+    function renderCertificatesTable() {
+      const q = (document.getElementById('searchCertInput')?.value || "").toLowerCase();
+      const list = APP_STATE.certificates.filter(c =>
+        `${c.CertCode} ${c.FullName} ${c.Room} ${c.TeamColor} ${c.SportAndDivision}`.toLowerCase().includes(q)
+      );
+
+      document.getElementById('certificatesTableBody').innerHTML = list.map(c => `
+        <tr class="hover:bg-amber-50/40">
+          <td class="p-3 font-mono text-xs font-extrabold text-ocean-800">${c.CertCode}</td>
+          <td class="p-3 font-bold">${c.FullName}</td>
+          <td class="p-3">${c.Room}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold text-white" style="background:${getTeamColorHex(c.TeamColor)}">${c.TeamColor}</span>
+          </td>
+          <td class="p-3 font-semibold text-amber-700">${c.Award}</td>
+          <td class="p-3 text-xs">${c.SportAndDivision}</td>
+          <td class="p-3 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="viewAndPrintCert('${c.CertCode}')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-bold px-3 py-1 rounded-lg shadow-sm">
+                <i class="fa-solid fa-print mr-1"></i> แสดง/พิมพ์
+              </button>
+              <button onclick="deleteCertificate('${c.CertCode}')" class="admin-only bg-rose-500 text-white text-xs px-2 py-1 rounded-lg">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+      updateAuthUI();
+    }
+
+    function viewAndPrintCert(certCode) {
+      const cert = APP_STATE.certificates.find(c => c.CertCode === certCode);
+      if (!cert) return;
+      updateCertificatePreviewBox(cert);
+      const box = document.getElementById('certificatePrintArea');
+      box.scrollIntoView({ behavior: 'smooth' });
+      showToast(`โหลดเกียรติบัตร ${cert.CertCode} พร้อมพิมพ์แล้ว`, "info");
+    }
+
+    function deleteCertificate(certCode) {
+      APP_STATE.certificates = APP_STATE.certificates.filter(c => c.CertCode !== certCode);
+      saveToLocalStorage();
+      if (isGAS) google.script.run.deleteRecordFromSheet("Certificates", "CertCode", certCode);
+      renderAll();
+      showToast("ลบเกียรติบัตรแล้ว", "info");
+    }
+
+    function printCertificate() {
+      const certBox = document.getElementById('certificatePrintArea');
+      certBox.classList.add('print-target');
+      window.print();
+      setTimeout(() => certBox.classList.remove('print-target'), 500);
+    }
+
+    function printReportSheet() {
+      const repBox = document.getElementById('reportPrintArea');
+      repBox.classList.add('print-target');
+      window.print();
+      setTimeout(() => repBox.classList.remove('print-target'), 500);
+    }
+
+    // =========================================================
+    // 9 & 10. NEWS & REPORT
+    // =========================================================
+    function renderNewsTab() {
+      document.getElementById('newsFullList').innerHTML = APP_STATE.news.map(n => `
+        <article class="p-5 rounded-2xl border border-cyan-100 bg-gradient-to-r from-white to-ocean-50/40 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <h3 class="text-lg font-bold text-ocean-900">${n.Title}</h3>
+            <span class="text-xs bg-ocean-100 text-ocean-800 px-3 py-1 rounded-full font-semibold">${n.Date}</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${n.Content}</p>
+          <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+            <span><i class="fa-solid fa-user-pen mr-1"></i>ประกาศโดย: ${n.Author}</span>
+            <button onclick="deleteNews('${n.NewsID}')" class="admin-only text-rose-500 hover:underline">ลบประกาศ</button>
+          </div>
+        </article>
+      `).join('');
+      updateAuthUI();
+    }
+
+    function handleAddNews(e) {
+      e.preventDefault();
+      const newsObj = {
+        NewsID: "NW" + String(Date.now()).slice(-4),
+        Title: document.getElementById('inNewsTitle').value.trim(),
+        Content: document.getElementById('inNewsContent').value.trim(),
+        Author: APP_STATE.currentUser ? APP_STATE.currentUser.FullName : "นายประจักษ์ ศรีวิทะ",
+        Date: new Date().toISOString().slice(0, 10)
+      };
+      APP_STATE.news.unshift(newsObj);
+      saveToLocalStorage();
+      syncAddToGAS("News", newsObj);
+      e.target.reset();
+      togglePanel('panelAddNews');
+      renderAll();
+      showToast("บันทึกประกาศข่าวสารเรียบร้อยแล้ว!");
+    }
+
+    function deleteNews(id) {
+      APP_STATE.news = APP_STATE.news.filter(n => n.NewsID !== id);
+      saveToLocalStorage();
+      if (isGAS) google.script.run.deleteRecordFromSheet("News", "NewsID", id);
+      renderAll();
+    }
+
+    function renderPrintReport() {
+      const sorted = [...APP_STATE.teams].sort((a, b) => (Number(b.Points || 0) + Number(b.BonusPoints || 0)) - (Number(a.Points || 0) + Number(a.BonusPoints || 0)));
+      document.getElementById('printStandingsBody').innerHTML = sorted.map((t, i) => `
+        <tr>
+          <td class="border border-slate-400 p-2 text-center font-bold">${i + 1}</td>
+          <td class="border border-slate-400 p-2 font-bold">${t.ColorName}</td>
+          <td class="border border-slate-400 p-2 text-center">${t.Gold}</td>
+          <td class="border border-slate-400 p-2 text-center">${t.Silver}</td>
+          <td class="border border-slate-400 p-2 text-center">${t.Bronze}</td>
+          <td class="border border-slate-400 p-2 text-center font-semibold">${Number(t.Gold) + Number(t.Silver) + Number(t.Bronze)}</td>
+          <td class="border border-slate-400 p-2 text-center font-extrabold">${Number(t.Points || 0) + Number(t.BonusPoints || 0)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function downloadCSV(filename, rows) {
+      const csvContent = "\uFEFF" + rows.map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      showToast(`ส่งออกไฟล์ ${filename} สำเร็จ!`);
+    }
+
+    function exportStandingsCSV() {
+      const rows = [["อันดับ", "คณะสี", "แข่ง", "ชนะ", "เสมอ", "แพ้", "เหรียญทอง", "เหรียญเงิน", "เหรียญทองแดง", "คะแนนรวม"]];
+      APP_STATE.teams.forEach((t, i) => rows.push([i + 1, t.ColorName, t.Played, t.Win, t.Draw, t.Loss, t.Gold, t.Silver, t.Bronze, Number(t.Points) + Number(t.BonusPoints)]));
+      downloadCSV("ตารางคะแนนรวมกีฬา-กรีฑาสี_2569.csv", rows);
+    }
+
+    function exportAthletesCSV() {
+      const rows = [["รหัสนักเรียน", "ชื่อ-นามสกุล", "เพศ", "ห้อง", "สังกัดคณะสี", "ชนิดกีฬา", "รุ่นการแข่งขัน"]];
+      APP_STATE.registrations.forEach(r => rows.push([r.StudentID, r.FullName, r.Gender, r.Room, r.TeamColor, r.SportName, r.Division]));
+      downloadCSV("รายชื่อนักกีฬาลงทะเบียน_2569.csv", rows);
+    }
+
+    function syncAddToGAS(sheetName, obj) {
+      if (isGAS) {
+        google.script.run
+          .withFailureHandler(err => showToast("ซิงค์ Google Sheets ขัดข้อง: " + err.message, "error"))
+          .addRecordToSheet(sheetName, obj);
+      }
+    }
+  </script>
+</body>
+</html>
