@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบกีฬา-กรีฑาสี ประจำปีการศึกษา 2569 โรงเรียนจอมทอง</title>
-  <!-- Google Fonts: Sarabun & Charm (สำหรับลายเซ็น/เกียรติบัตร) -->
+  <!-- Google Fonts: Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -123,15 +123,18 @@
           <span>สถานะ: ผู้เยี่ยมชม (ดูข้อมูลสาธารณะ)</span>
         </span>
         <span class="text-white/40">|</span>
-        <button id="btnOpenLogin" onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1 rounded-full transition shadow-sm flex items-center gap-1">
+        <button id="btnOpenLogin" onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1 rounded-full transition shadow-sm flex items-center gap-1 cursor-pointer">
           <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
         </button>
-        <button id="btnLogout" onclick="logoutUser()" class="hidden bg-rose-500 hover:bg-rose-600 text-white font-bold px-3 py-1 rounded-full transition shadow-sm flex items-center gap-1">
+        <button id="btnLogout" onclick="logoutUser()" class="hidden bg-rose-500 hover:bg-rose-600 text-white font-bold px-3 py-1 rounded-full transition shadow-sm flex items-center gap-1 cursor-pointer">
           <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
         </button>
-        <button onclick="syncWithGoogleSheets()" class="bg-cyan-900/50 hover:bg-cyan-900 text-cyan-100 px-3 py-1 rounded-full transition flex items-center gap-1">
+        <button onclick="syncWithGoogleSheets(false)" class="bg-cyan-900/50 hover:bg-cyan-900 text-cyan-100 px-3 py-1 rounded-full transition flex items-center gap-1 cursor-pointer">
           <i class="fa-solid fa-rotate"></i> รีเฟรชข้อมูล
         </button>
+        <a href="https://docs.google.com/spreadsheets/d/1EW0DuFpY-vZNzxD3NYKSggmyY9l2sPKFVov-vrDAShU/edit" target="_blank" class="bg-emerald-600/80 hover:bg-emerald-600 text-white px-3 py-1 rounded-full transition flex items-center gap-1 font-semibold">
+          <i class="fa-solid fa-table"></i> ฐานข้อมูล Sheets
+        </a>
       </div>
     </div>
   </header>
@@ -142,39 +145,39 @@
     <!-- Left Sidebar Menu -->
     <aside class="w-full lg:w-72 shrink-0 no-print">
       <div class="bg-white rounded-2xl shadow-md border border-cyan-100 p-3 sticky top-4">
-        <div class="px-3 py-2 mb-2 border-b border-cyan-100 flex items-center justify-between">
+        <div class="px-3 py-2 mb-2 border-b border-cyan-100 flex items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-ocean-700">เมนูหลักระบบจัดการ</span>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">● Online</span>
+          <span id="cloudStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">● Online</span>
         </div>
         <nav id="sidebarNav" class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
-          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn nav-active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn nav-active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-chart-pie w-5 text-center"></i> หน้า Dashboard
           </button>
-          <button onclick="switchTab('sports')" data-tab="sports" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('sports')" data-tab="sports" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-medal w-5 text-center"></i> รายการชนิดกีฬาและการแข่งขัน
           </button>
-          <button onclick="switchTab('teams')" data-tab="teams" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('teams')" data-tab="teams" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-flag w-5 text-center"></i> ข้อมูลทีมและคณะสี
           </button>
-          <button onclick="switchTab('register')" data-tab="register" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('register')" data-tab="register" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-id-card w-5 text-center"></i> ลงทะเบียนนักเรียนและนักกีฬา
           </button>
-          <button onclick="switchTab('matches')" data-tab="matches" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('matches')" data-tab="matches" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-stopwatch-20 w-5 text-center"></i> บันทึกคะแนนสด/การแข่งขัน
           </button>
-          <button onclick="switchTab('standings')" data-tab="standings" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('standings')" data-tab="standings" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-trophy w-5 text-center"></i> ตารางคะแนนรวมและเหรียญรางวัล
           </button>
-          <button onclick="switchTab('matrix')" data-tab="matrix" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('matrix')" data-tab="matrix" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-table-cells w-5 text-center"></i> สรุปคะแนนรวมคณะสี (ม.ต้น/ปลาย)
           </button>
-          <button onclick="switchTab('certificates')" data-tab="certificates" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('certificates')" data-tab="certificates" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-certificate w-5 text-center text-amber-500"></i> ระบบจัดการเกียรติบัตร (Cer)
           </button>
-          <button onclick="switchTab('news')" data-tab="news" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('news')" data-tab="news" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-bullhorn w-5 text-center"></i> ประกาศและข่าวสาร
           </button>
-          <button onclick="switchTab('report')" data-tab="report" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap">
+          <button onclick="switchTab('report')" data-tab="report" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ocean-50 transition whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-print w-5 text-center"></i> พิมพ์รายงาน / ส่งออก CSV
           </button>
         </nav>
@@ -268,7 +271,7 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
-            <button onclick="switchTab('certificates')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
+            <button onclick="switchTab('certificates')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-award"></i> จัดการ / พิมพ์เกียรติบัตร
             </button>
           </div>
@@ -306,7 +309,7 @@
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-ranking-star text-amber-500 mr-1.5"></i>อันดับคะแนนรวมคณะสี</h3>
-              <button onclick="switchTab('standings')" class="text-xs text-ocean-600 hover:underline font-semibold">ดูตารางเต็ม &rarr;</button>
+              <button onclick="switchTab('standings')" class="text-xs text-ocean-600 hover:underline font-semibold cursor-pointer">ดูตารางเต็ม &rarr;</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left">
@@ -328,7 +331,7 @@
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-bullhorn text-ocean-600 mr-1.5"></i>ข่าวสารและประกาศล่าสุด</h3>
-              <button onclick="switchTab('news')" class="text-xs text-ocean-600 hover:underline font-semibold">ทั้งหมด &rarr;</button>
+              <button onclick="switchTab('news')" class="text-xs text-ocean-600 hover:underline font-semibold cursor-pointer">ทั้งหมด &rarr;</button>
             </div>
             <div id="dashNewsList" class="space-y-3"></div>
           </div>
@@ -338,7 +341,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-calendar-check text-sea-600 mr-1.5"></i>ตารางและผลการแข่งขันล่าสุด</h3>
-            <button onclick="switchTab('matches')" class="text-xs text-ocean-600 hover:underline font-semibold">จัดการแข่งขัน &rarr;</button>
+            <button onclick="switchTab('matches')" class="text-xs text-ocean-600 hover:underline font-semibold cursor-pointer">จัดการแข่งขัน &rarr;</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
@@ -370,10 +373,10 @@
               <p class="text-xs text-slate-500">จัดการชนิดกีฬา กรีฑา และรุ่นอายุ/เพศที่เปิดแข่งขัน</p>
             </div>
             <div class="flex flex-wrap gap-2 admin-only">
-              <button onclick="togglePanel('panelAddSport')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <button onclick="togglePanel('panelAddSport')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-plus"></i> เพิ่มชนิดกีฬาและกรีฑา
               </button>
-              <button onclick="togglePanel('panelAddDivision')" class="bg-sea-600 hover:bg-sea-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <button onclick="togglePanel('panelAddDivision')" class="bg-sea-600 hover:bg-sea-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-layer-group"></i> เพิ่มรุ่นการแข่งขัน
               </button>
             </div>
@@ -407,8 +410,8 @@
                 <div id="iconPickerGrid" class="flex flex-wrap gap-2"></div>
               </div>
               <div class="md:col-span-3 flex gap-2 pt-2">
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
-                <button type="button" onclick="togglePanel('panelAddSport')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">บันทึก</button>
+                <button type="button" onclick="togglePanel('panelAddSport')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">ยกเลิก</button>
               </div>
             </form>
           </div>
@@ -437,8 +440,8 @@
                 </select>
               </div>
               <div class="md:col-span-3 flex gap-2 pt-2">
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
-                <button type="button" onclick="togglePanel('panelAddDivision')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">บันทึก</button>
+                <button type="button" onclick="togglePanel('panelAddDivision')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">ยกเลิก</button>
               </div>
             </form>
           </div>
@@ -485,7 +488,7 @@
               <h2 class="text-xl font-bold text-ocean-900">ข้อมูลทีมและคณะสี โรงเรียนจอมทอง</h2>
               <p class="text-xs text-slate-500">จัดการข้อมูลคณะสี ประธานคณะสี (ครู/นักเรียน) และสีประจำทีม</p>
             </div>
-            <button onclick="togglePanel('panelAddTeam')" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+            <button onclick="togglePanel('panelAddTeam')" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-plus"></i> เพิ่มข้อมูลทีม / คณะสี
             </button>
           </div>
@@ -513,8 +516,8 @@
                 <input type="text" id="inTeamStudent" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
               </div>
               <div class="md:col-span-2 flex gap-2 pt-2">
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
-                <button type="button" onclick="togglePanel('panelAddTeam')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">บันทึก</button>
+                <button type="button" onclick="togglePanel('panelAddTeam')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">ยกเลิก</button>
               </div>
             </form>
           </div>
@@ -533,7 +536,7 @@
               <h2 class="text-xl font-bold text-ocean-900">ลงทะเบียนนักเรียนและนักกีฬา</h2>
               <p class="text-xs text-slate-500">ค้นหาด้วยรหัสประจำตัวนักเรียน (เช่น 24092) เพื่อดึงข้อมูลและสมัครแข่งขัน</p>
             </div>
-            <button onclick="togglePanel('panelRegisterAthlete')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+            <button onclick="togglePanel('panelRegisterAthlete')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-user-plus"></i> เพิ่มข้อมูล กีฬาและกรีฑา
             </button>
           </div>
@@ -542,7 +545,7 @@
             <h3 class="font-bold text-ocean-900 mb-3"><i class="fa-solid fa-id-badge mr-1.5 text-ocean-600"></i>แบบฟอร์มลงทะเบียนนักกีฬา-กรีฑา</h3>
             <div class="flex flex-wrap gap-2 mb-4">
               <input type="text" id="lookupStudentId" placeholder="กรอกรหัสประจำตัวนักเรียน เช่น 24092" class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-              <button type="button" onclick="lookupStudentById()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5">
+              <button type="button" onclick="lookupStudentById()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-magnifying-glass"></i> ค้นหารหัสนักเรียน
               </button>
             </div>
@@ -580,8 +583,8 @@
                 <input type="text" id="regStuDivision" required placeholder="เช่น ม.ต้น (ชาย) หรือ ม.ปลาย (หญิง)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
               </div>
               <div class="flex items-end gap-2">
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึก</button>
-                <button type="button" onclick="resetRegisterForm()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">บันทึก</button>
+                <button type="button" onclick="resetRegisterForm()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">ยกเลิก</button>
               </div>
             </form>
           </div>
@@ -623,7 +626,7 @@
               <h2 class="text-xl font-bold text-ocean-900">บันทึกคะแนนสด / ตารางการแข่งขัน</h2>
               <p class="text-xs text-slate-500">สร้างคู่แข่งขัน กำหนดสนาม วันเวลา และอัปเดตสกอร์สดแบบ Real-time</p>
             </div>
-            <button onclick="togglePanel('panelCreateMatch')" class="staff-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+            <button onclick="togglePanel('panelCreateMatch')" class="staff-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-plus"></i> เพิ่มตารางการแข่งขัน
             </button>
           </div>
@@ -689,8 +692,8 @@
                 </div>
               </div>
               <div class="md:col-span-3 flex gap-2 pt-2">
-                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">สร้างการแข่งขัน</button>
-                <button type="button" onclick="togglePanel('panelCreateMatch')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">สร้างการแข่งขัน</button>
+                <button type="button" onclick="togglePanel('panelCreateMatch')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">ยกเลิก</button>
               </div>
             </form>
           </div>
@@ -754,7 +757,7 @@
               <i class="fa-solid fa-pen-to-square text-amber-600"></i>
               ปรับแก้เหรียญรางวัลและคะแนนพิเศษ: <span id="editMedalTeamTitle" class="text-ocean-700 underline"></span>
             </h3>
-            <p class="text-xs text-slate-600 mb-4">คะแนนรวมนี้จะอัปเดตลงตาราง Standings ใน Google Sheets ทันทีค่ะ</p>
+            <p class="text-xs text-slate-600 mb-4">คะแนนรวมนี้จะอัปเดตลงตาราง Standings ใน Google Sheets ทันที</p>
             <input type="hidden" id="editMedalTeamId">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
               <div class="bg-white p-3 rounded-xl border border-amber-200">
@@ -775,8 +778,8 @@
               </div>
             </div>
             <div class="flex gap-2">
-              <button onclick="saveTeamMedalsAndPoints()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึกเหรียญและคะแนน</button>
-              <button onclick="document.getElementById('editMedalPanel').classList.add('hidden')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+              <button onclick="saveTeamMedalsAndPoints()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">บันทึกเหรียญและคะแนน</button>
+              <button onclick="document.getElementById('editMedalPanel').classList.add('hidden')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">ยกเลิก</button>
             </div>
           </div>
         </div>
@@ -793,13 +796,13 @@
               <p class="text-xs text-slate-600">เกณฑ์การให้คะแนน: <b>ที่ 1 ได้ 3 คะแนน | ที่ 2 ได้ 2 คะแนน | ที่ 3, 4, 5 ได้ 1 คะแนน</b> (5 - 8 มกราคม 2570)</p>
             </div>
             <div class="flex flex-wrap gap-1.5 bg-ocean-50 p-1.5 rounded-xl border border-ocean-200">
-              <button onclick="setMatrixFilter('ALL')" id="btnMatrixAll" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-ocean-600 text-white shadow-sm">
+              <button onclick="setMatrixFilter('ALL')" id="btnMatrixAll" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-ocean-600 text-white shadow-sm cursor-pointer">
                 ถ้วยรวมทั้งหมด (กีฬา+กรีฑา)
               </button>
-              <button onclick="setMatrixFilter('กีฬา')" id="btnMatrixSport" class="px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white">
+              <button onclick="setMatrixFilter('กีฬา')" id="btnMatrixSport" class="px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white cursor-pointer">
                 เฉพาะกีฬารวม
               </button>
-              <button onclick="setMatrixFilter('กรีฑา')" id="btnMatrixAthletics" class="px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white">
+              <button onclick="setMatrixFilter('กรีฑา')" id="btnMatrixAthletics" class="px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white cursor-pointer">
                 เฉพาะกรีฑารวม
               </button>
             </div>
@@ -857,7 +860,7 @@
               </h2>
               <p class="text-xs text-slate-500">เชื่อมโยงรายชื่อนักกีฬาจากระบบการแข่งขัน ออกรหัสตรวจสอบ Cer-xxxxx และสั่งพิมพ์เกียรติบัตร</p>
             </div>
-            <button onclick="togglePanel('panelIssueCert')" class="staff-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+            <button onclick="togglePanel('panelIssueCert')" class="staff-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-plus"></i> ออกเกียรติบัตรฉบับใหม่
             </button>
           </div>
@@ -881,7 +884,7 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">รหัสตรวจสอบเกียรติบัตร *</label>
                 <div class="flex gap-1">
                   <input type="text" id="certCodeInput" required readonly class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold bg-slate-100 text-ocean-800">
-                  <button type="button" onclick="generateNewCertCode()" class="bg-ocean-600 text-white px-3 rounded-xl text-xs font-bold" title="สุ่มรหัสใหม่">สุ่ม</button>
+                  <button type="button" onclick="generateNewCertCode()" class="bg-ocean-600 text-white px-3 rounded-xl text-xs font-bold cursor-pointer" title="สุ่มรหัสใหม่">สุ่ม</button>
                 </div>
               </div>
               <div>
@@ -916,10 +919,10 @@
                 <input type="text" id="certSportDiv" required placeholder="เช่น วิ่ง 100 เมตร รุ่น ม.ต้น (ชาย)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
               </div>
               <div class="md:col-span-3 flex gap-2 pt-2">
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">
                   <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกเกียรติบัตรลง Google Sheets
                 </button>
-                <button type="button" onclick="previewCurrentFormCert()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">
+                <button type="button" onclick="previewCurrentFormCert()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">
                   <i class="fa-solid fa-eye mr-1"></i> ดูตัวอย่างเกียรติบัตร
                 </button>
               </div>
@@ -957,7 +960,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-cyan-100">
           <div class="flex items-center justify-between mb-4 no-print">
             <h3 class="font-bold text-ocean-900"><i class="fa-solid fa-file-certificate text-amber-500 mr-1.5"></i>ตัวอย่างเอกสารเกียรติบัตร (พร้อมสั่งพิมพ์ / บันทึก PDF)</h3>
-            <button onclick="printCertificate()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+            <button onclick="printCertificate()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-print"></i> พิมพ์เกียรติบัตรฉบับนี้
             </button>
           </div>
@@ -1022,7 +1025,7 @@
               <h2 class="text-xl font-bold text-ocean-900">ประกาศและข่าวสารประชาสัมพันธ์</h2>
               <p class="text-xs text-slate-500">ติดตามกำหนดการ ระเบียบการแข่งขัน และประกาศผลรางวัลอย่างเป็นทางการ</p>
             </div>
-            <button onclick="togglePanel('panelAddNews')" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+            <button onclick="togglePanel('panelAddNews')" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
               <i class="fa-solid fa-plus"></i> เพิ่มข่าวสารใหม่
             </button>
           </div>
@@ -1039,8 +1042,8 @@
                 <textarea id="inNewsContent" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></textarea>
               </div>
               <div class="flex gap-2">
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">บันทึกประกาศข่าวสาร</button>
-                <button type="button" onclick="togglePanel('panelAddNews')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">ยกเลิก</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">บันทึกประกาศข่าวสาร</button>
+                <button type="button" onclick="togglePanel('panelAddNews')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl text-sm shadow cursor-pointer">ยกเลิก</button>
               </div>
             </form>
           </div>
@@ -1060,13 +1063,13 @@
               <p class="text-xs text-slate-500">ส่งออกไฟล์ตารางคะแนนเป็น CSV (รองรับภาษาไทยใน Excel) หรือสั่งพิมพ์รายงานสรุปผล</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="exportStandingsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+              <button onclick="exportStandingsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-file-csv"></i> ส่งออกตารางคะแนน (CSV)
               </button>
-              <button onclick="exportAthletesCSV()" class="bg-sea-600 hover:bg-sea-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+              <button onclick="exportAthletesCSV()" class="bg-sea-600 hover:bg-sea-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-file-excel"></i> ส่งออกรายชื่อนักกีฬา (CSV)
               </button>
-              <button onclick="printReportSheet()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2">
+              <button onclick="printReportSheet()" class="bg-ocean-700 hover:bg-ocean-800 text-white font-bold px-4 py-2 rounded-xl text-sm shadow flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-print"></i> พิมพ์รายงาน / บันทึก PDF
               </button>
             </div>
@@ -1127,7 +1130,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-cyan-100">
       <div class="flex items-center justify-between border-b pb-3 mb-4">
         <h3 class="text-lg font-bold text-ocean-900"><i class="fa-solid fa-lock text-ocean-600 mr-2"></i>เข้าสู่ระบบจัดการแข่งขัน</h3>
-        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
 
       <form onsubmit="handleLogin(event)" class="space-y-4">
@@ -1139,7 +1142,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
           <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
         </div>
-        <button type="submit" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-bold py-2.5 rounded-xl shadow transition">
+        <button type="submit" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-bold py-2.5 rounded-xl shadow transition cursor-pointer">
           เข้าสู่ระบบ
         </button>
       </form>
@@ -1147,13 +1150,13 @@
       <div class="mt-5 pt-4 border-t border-slate-100">
         <p class="text-xs font-bold text-slate-500 mb-2 text-center">ทดลองเข้าสู่ระบบด่วน (Quick Login)</p>
         <div class="grid grid-cols-3 gap-2 text-xs">
-          <button onclick="quickLogin('admin','admin123')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2 px-2 rounded-xl">
+          <button onclick="quickLogin('admin','admin123')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2 px-2 rounded-xl cursor-pointer">
             ผู้ดูแลระบบ<br><span class="font-normal text-[10px]">(admin)</span>
           </button>
-          <button onclick="quickLogin('0301','0301')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold py-2 px-2 rounded-xl">
+          <button onclick="quickLogin('0301','0301')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold py-2 px-2 rounded-xl cursor-pointer">
             ครูที่ปรึกษา<br><span class="font-normal text-[10px]">(0301)</span>
           </button>
-          <button onclick="quickLogin('24092','24092')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold py-2 px-2 rounded-xl">
+          <button onclick="quickLogin('24092','24092')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold py-2 px-2 rounded-xl cursor-pointer">
             นักเรียน<br><span class="font-normal text-[10px]">(24092)</span>
           </button>
         </div>
@@ -1186,16 +1189,53 @@
         </select>
       </div>
       <div class="flex gap-2">
-        <button onclick="saveMatchScore()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-xl text-sm">บันทึกผล</button>
-        <button onclick="document.getElementById('scoreModal').classList.add('hidden')" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 rounded-xl text-sm">ยกเลิก</button>
+        <button onclick="saveMatchScore()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-xl text-sm cursor-pointer">บันทึกผล</button>
+        <button onclick="document.getElementById('scoreModal').classList.add('hidden')" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 rounded-xl text-sm cursor-pointer">ยกเลิก</button>
       </div>
     </div>
   </div>
 
   <!-- =========================================================
-       JAVASCRIPT APPLICATION LOGIC
+       JAVASCRIPT APPLICATION LOGIC (GITHUB PAGES + GOOGLE SHEETS API)
   ========================================================= -->
   <script>
+    const TARGET_SHEET_ID = '1EW0DuFpY-vZNzxD3NYKSggmyY9l2sPKFVov-vrDAShU';
+    const GAS_API_URL     = 'https://script.google.com/macros/s/AKfycbw7Gu2xqN2zTlnR8K2IldDJ92OJ4GEC7ncQFvQP-9hXIlMjK6VZw1pqPx2YVstqh2zUBw/exec';
+
+    // ตัวเชื่อมต่อ API สำหรับหน้าเว็บที่โฮสต์บน GitHub Pages
+    if (typeof window.google === 'undefined' && GAS_API_URL.startsWith('https://')) {
+      const createRunner = (onSuccess = null, onFailure = null) => {
+        const invoke = (action, ...args) => {
+          fetch(GAS_API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, args, sheetId: TARGET_SHEET_ID })
+          })
+            .then(res => res.json())
+            .then(data => { if (onSuccess) onSuccess(data); })
+            .catch(err => { if (onFailure) onFailure(err); });
+        };
+
+        return {
+          withSuccessHandler: (fn) => createRunner(fn, onFailure),
+          withFailureHandler: (fn) => createRunner(onSuccess, fn),
+          getAllInitialData: () => invoke('getAllInitialData'),
+          addRecordToSheet: (sheetName, obj) => invoke('addRecordToSheet', sheetName, obj),
+          updateRecordInSheet: (sheetName, keyCol, keyVal, updateObj) => invoke('updateRecordInSheet', sheetName, keyCol, keyVal, updateObj),
+          deleteRecordFromSheet: (sheetName, keyCol, keyVal) => invoke('deleteRecordFromSheet', sheetName, keyCol, keyVal)
+        };
+      };
+
+      window.google = {
+        script: {
+          get run() {
+            return createRunner();
+          }
+        }
+      };
+    }
+
     const isGAS = (typeof google !== 'undefined' && google.script && google.script.run);
 
     let APP_STATE = {
@@ -1349,11 +1389,13 @@
     }
 
     function syncWithGoogleSheets(silent = false) {
+      const statusBadge = document.getElementById('cloudStatusBadge');
       if (!isGAS) {
-        if (!silent) showToast("อัปเดตข้อมูลจาก LocalStorage เรียบร้อย (โหมดพรีวิว)", "info");
+        if (!silent) showToast("อัปเดตข้อมูลจาก LocalStorage เรียบร้อย (โหมดออฟไลน์)", "info");
         renderAll();
         return;
       }
+      if (statusBadge) statusBadge.innerText = '● Syncing...';
       if (!silent) showLoading(true, "กำลังซิงค์ข้อมูลจาก Google Sheets...");
       google.script.run
         .withSuccessHandler(res => {
@@ -1371,11 +1413,16 @@
             if (res.certificates && res.certificates.length) APP_STATE.certificates = res.certificates;
             saveToLocalStorage();
             renderAll();
+            if (statusBadge) statusBadge.innerText = '● Sheets Connected';
             if (!silent) showToast("เชื่อมต่อและอัปเดตข้อมูลจาก Google Sheets สำเร็จ!");
+          } else {
+            if (statusBadge) statusBadge.innerText = '● Local Mode';
+            if (!silent) showToast("ตอบกลับจาก API ไม่สมบูรณ์ ใช้ข้อมูลสำรองในเครื่อง", "info");
           }
         })
         .withFailureHandler(err => {
           showLoading(false);
+          if (statusBadge) statusBadge.innerText = '● Offline Mode';
           if (!silent) showToast("ไม่สามารถเชื่อมต่อ Google Sheets: " + err.message, "error");
         })
         .getAllInitialData();
@@ -1405,7 +1452,7 @@
       const grid = document.getElementById('iconPickerGrid');
       grid.innerHTML = SPORT_ICONS.map((ic, idx) => `
         <button type="button" onclick="selectSportIcon('${ic}', this)"
-          class="icon-opt w-10 h-10 rounded-xl border ${idx === 0 ? 'bg-ocean-600 text-white border-ocean-600' : 'bg-white text-slate-700 border-slate-200'} flex items-center justify-center hover:border-ocean-500 transition">
+          class="icon-opt w-10 h-10 rounded-xl border ${idx === 0 ? 'bg-ocean-600 text-white border-ocean-600' : 'bg-white text-slate-700 border-slate-200'} flex items-center justify-center hover:border-ocean-500 transition cursor-pointer">
           <i class="fa-solid ${ic}"></i>
         </button>
       `).join('');
@@ -1414,9 +1461,9 @@
     function selectSportIcon(iconName, btn) {
       document.getElementById('inSportIcon').value = iconName;
       document.querySelectorAll('.icon-opt').forEach(b => {
-        b.className = 'icon-opt w-10 h-10 rounded-xl border bg-white text-slate-700 border-slate-200 flex items-center justify-center hover:border-ocean-500 transition';
+        b.className = 'icon-opt w-10 h-10 rounded-xl border bg-white text-slate-700 border-slate-200 flex items-center justify-center hover:border-ocean-500 transition cursor-pointer';
       });
-      btn.className = 'icon-opt w-10 h-10 rounded-xl border bg-ocean-600 text-white border-ocean-600 flex items-center justify-center transition';
+      btn.className = 'icon-opt w-10 h-10 rounded-xl border bg-ocean-600 text-white border-ocean-600 flex items-center justify-center transition cursor-pointer';
     }
 
     // =========================================================
@@ -1700,7 +1747,7 @@
               </div>
             </div>
           </div>
-          <button onclick="deleteSport('${s.ID}')" class="admin-only text-rose-400 hover:text-rose-600 p-2"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="deleteSport('${s.ID}')" class="admin-only text-rose-400 hover:text-rose-600 p-2 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
         </div>
       `).join('');
 
@@ -1710,7 +1757,7 @@
           <td class="p-3 font-bold text-ocean-900">${d.SportName}</td>
           <td class="p-3">${d.Level}</td>
           <td class="p-3">${d.Gender}</td>
-          <td class="p-3 text-center admin-only"><button onclick="deleteDivision('${d.ID}')" class="text-rose-500 text-xs font-semibold">ลบ</button></td>
+          <td class="p-3 text-center admin-only"><button onclick="deleteDivision('${d.ID}')" class="text-rose-500 text-xs font-semibold cursor-pointer">ลบ</button></td>
         </tr>
       `).join('');
       updateAuthUI();
@@ -1864,7 +1911,7 @@
           <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background:${getTeamColorHex(r.TeamColor)}">${r.TeamColor}</span></td>
           <td class="p-3 font-bold text-ocean-800">${r.SportName}</td>
           <td class="p-3 text-xs">${r.Division}</td>
-          <td class="p-3 text-center admin-only"><button onclick="deleteRegistration('${r.RegID}')" class="text-rose-500"><i class="fa-solid fa-trash"></i></button></td>
+          <td class="p-3 text-center admin-only"><button onclick="deleteRegistration('${r.RegID}')" class="text-rose-500 cursor-pointer"><i class="fa-solid fa-trash"></i></button></td>
         </tr>
       `).join('');
       updateAuthUI();
@@ -1916,8 +1963,8 @@
           <td class="p-3 text-center">${renderStatusBadge(m.Status)}</td>
           <td class="p-3 text-center staff-only">
             <div class="flex items-center justify-center gap-1">
-              <button onclick="openScoreModal('${m.MatchID}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">ลงสกอร์</button>
-              <button onclick="deleteMatch('${m.MatchID}')" class="admin-only bg-rose-500 text-white text-xs px-2 py-1 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+              <button onclick="openScoreModal('${m.MatchID}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">ลงสกอร์</button>
+              <button onclick="deleteMatch('${m.MatchID}')" class="admin-only bg-rose-500 text-white text-xs px-2 py-1 rounded-lg cursor-pointer"><i class="fa-solid fa-trash"></i></button>
             </div>
           </td>
         </tr>
@@ -2006,7 +2053,7 @@
             <td class="p-2.5 text-center font-bold text-amber-600">${t.Gold}</td>
             <td class="p-2.5 text-center font-bold text-slate-500">${t.Silver}</td>
             <td class="p-2.5 text-center font-bold text-orange-600">${t.Bronze}</td>
-            <td class="p-2.5 text-center admin-only"><button onclick="openEditMedalPanel('${t.ID}')" class="bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">แก้ไขเหรียญ/คะแนน</button></td>
+            <td class="p-2.5 text-center admin-only"><button onclick="openEditMedalPanel('${t.ID}')" class="bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">แก้ไขเหรียญ/คะแนน</button></td>
           </tr>
         `;
       }).join('');
@@ -2052,9 +2099,9 @@
 
     function setMatrixFilter(mode) {
       APP_STATE.matrixFilter = mode;
-      ['btnMatrixAll', 'btnMatrixSport', 'btnMatrixAthletics'].forEach(id => document.getElementById(id).className = "px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white");
+      ['btnMatrixAll', 'btnMatrixSport', 'btnMatrixAthletics'].forEach(id => document.getElementById(id).className = "px-3 py-1.5 rounded-lg text-xs font-bold text-ocean-800 hover:bg-white cursor-pointer");
       const activeMap = { 'ALL': 'btnMatrixAll', 'กีฬา': 'btnMatrixSport', 'กรีฑา': 'btnMatrixAthletics' };
-      document.getElementById(activeMap[mode]).className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-ocean-600 text-white shadow-sm";
+      document.getElementById(activeMap[mode]).className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-ocean-600 text-white shadow-sm cursor-pointer";
       renderMatrixTable();
     }
 
@@ -2224,10 +2271,10 @@
           <td class="p-3 text-xs">${c.SportAndDivision}</td>
           <td class="p-3 text-center">
             <div class="flex items-center justify-center gap-1">
-              <button onclick="viewAndPrintCert('${c.CertCode}')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-bold px-3 py-1 rounded-lg shadow-sm">
+              <button onclick="viewAndPrintCert('${c.CertCode}')" class="bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-bold px-3 py-1 rounded-lg shadow-sm cursor-pointer">
                 <i class="fa-solid fa-print mr-1"></i> แสดง/พิมพ์
               </button>
-              <button onclick="deleteCertificate('${c.CertCode}')" class="admin-only bg-rose-500 text-white text-xs px-2 py-1 rounded-lg">
+              <button onclick="deleteCertificate('${c.CertCode}')" class="admin-only bg-rose-500 text-white text-xs px-2 py-1 rounded-lg cursor-pointer">
                 <i class="fa-solid fa-trash"></i>
               </button>
             </div>
@@ -2281,7 +2328,7 @@
           <p class="text-sm text-slate-700 leading-relaxed">${n.Content}</p>
           <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
             <span><i class="fa-solid fa-user-pen mr-1"></i>ประกาศโดย: ${n.Author}</span>
-            <button onclick="deleteNews('${n.NewsID}')" class="admin-only text-rose-500 hover:underline">ลบประกาศ</button>
+            <button onclick="deleteNews('${n.NewsID}')" class="admin-only text-rose-500 hover:underline cursor-pointer">ลบประกาศ</button>
           </div>
         </article>
       `).join('');
